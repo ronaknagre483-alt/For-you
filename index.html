@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>For you Rounak</title>
+<meta property="og:title" content="For you Rounak">
+<meta property="og:description" content="I love you, in every language I could find">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#0a0604;color:#ffe8c2;font-family:Georgia,"Times New Roman",serif;-webkit-user-select:none;user-select:none;touch-action:none}
+#c{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#c:active{cursor:grabbing}
+.st,.sb{position:fixed;left:0;right:0;pointer-events:none;z-index:5;opacity:0;transition:opacity 0.65s ease}
+.st{top:0;height:130px;background:linear-gradient(to bottom,rgba(8,5,3,0.92) 0%,rgba(8,5,3,0.58) 52%,rgba(8,5,3,0) 100%)}
+.sb{bottom:0;height:115px;background:linear-gradient(to top,rgba(8,5,3,0.92) 0%,rgba(8,5,3,0.52) 55%,rgba(8,5,3,0) 100%)}
+.on{opacity:1!important}
+#cap{position:fixed;top:22px;top:max(22px,env(safe-area-inset-top,16px));left:18px;right:18px;text-align:center;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:400;font-size:21px;line-height:1.28;letter-spacing:0.1px;color:#f9efe2;text-shadow:0 2px 18px rgba(0,0,0,0.92),0 0 18px rgba(255,190,120,0.18);pointer-events:none;z-index:10;opacity:0;transition:opacity 0.6s ease}
+#pill{position:fixed;left:0;top:0;transform:translate(-50%,-100%);padding:7px 17px;border-radius:999px;background:rgba(16,10,7,0.88);border:1px solid rgba(255,228,195,0.44);color:#fff6eb;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:14px;font-weight:500;letter-spacing:0.2px;box-shadow:0 6px 24px rgba(0,0,0,0.65);pointer-events:none;z-index:20;opacity:0;transition:opacity 0.16s ease;white-space:nowrap;will-change:left,top,opacity}
+#bar{position:fixed;bottom:22px;bottom:max(22px,env(safe-area-inset-bottom,16px));left:0;right:0;display:flex;justify-content:center;z-index:15;opacity:0;pointer-events:none;transition:opacity 0.65s ease}
+#bar.on{pointer-events:auto}
+#btn{padding:9px 22px;border-radius:999px;border:1px solid rgba(255,228,195,0.34);background:rgba(18,12,9,0.68);color:#f7ecde;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:14px;font-weight:500;letter-spacing:0.15px;cursor:pointer;transition:transform 0.14s ease,background 0.2s ease}
+#btn:active{transform:scale(0.95);background:rgba(255,212,165,0.2)}
+#err{position:fixed;top:35%;left:18px;right:18px;padding:14px;border-radius:12px;background:rgba(40,12,10,0.92);border:1px solid #ff8a7a;text-align:center;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px;line-height:1.5;color:#ffd0c7;z-index:99;display:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="st" id="st"></div>
+<div class="sb" id="sb"></div>
+<div id="cap"></div>
+<div id="pill"></div>
+<div id="bar"><button id="btn" type="button">Play again</button></div>
+<div id="err"></div>
+
+<script>
+window.__appStarted = false;
+function __showDiag(msg) {
+  var el = document.getElementById("err");
+  if (el) { el.style.display = "block"; el.textContent = msg; }
+}
+window.onerror = function(msg, src, line) {
+  __showDiag("Script error (line " + line + "): " + msg);
+};
+setTimeout(function() {
+  if (!window.__appStarted) {
+    __showDiag("Page script did not start. Please screenshot this screen.");
+  }
+}, 2800);
+</script>
+
+<script>
+(function() {
+  /* Exact uploaded photo name first; change ROTATE to 90, -90, or 180 if sideways */
+  var PHOTOS = [
+    "./IMG_20261229_210104.jpg",
+    "./IMG_20261229_210104.JPG",
+    "./IMG_20261229_210104.jpeg",
+    "./photo.jpg",
+    "./photo.png"
+  ];
+  var ROTATE = 0;
+
+  var WORDS = [
+    ["English", "I love you"],
+    ["Hindi", "मुझे तुमसे प्यार है"],
+    ["Marathi", "माझं तुझ्यावर प्रेम आहे"],
+    ["Bengali", "আমি তোমাকে ভালোবাসি"],
+    ["Assamese", "মই তোমাক ভাল পাওঁ"],
+    ["Punjabi", "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ"],
+    ["Gujarati", "હું તને પ્રેમ કરું છું"],
+    ["Tamil", "நான் உன்னை காதலிக்கிறேன்"],
+    ["Telugu", "నేను నిన్ను ప్రేమిస్తున్నాను"],
+    ["Kannada", "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ"],
+    ["Malayalam", "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു"],
+    ["Odia", "ମୁଁ ତୁମକୁ ଭଲ ପାଏ"],
+    ["Nepali", "म तिमीलाई माया गर्छु"],
+    ["Sinhala", "මම ඔයාට ආදරෙයි"],
+    ["Urdu", "میں تم سے پیار کرتا ہوں"],
+    ["Spanish", "Te amo"],
+    ["French", "Je t'aime"],
+    ["Italian", "Ti amo"],
+    ["German", "Ich liebe dich"],
+    ["Portuguese", "Eu te amo"],
+    ["Dutch", "Ik hou van jou"],
+    ["Russian", "Я тебя люблю"],
+    ["Ukrainian", "Я тебе кохаю"],
+    ["Polish", "Kocham Cię"],
+    ["Czech", "Miluji tě"],
+    ["Slovak", "Ľúbim ťa"],
+    ["Romanian", "Te iubesc"],
+    ["Bulgarian", "Обичам те"],
+    ["Greek", "Σ' αγαπώ"],
+    ["Turkish", "Seni seviyorum"],
+    ["Hungarian", "Szeretlek"],
+    ["Swedish", "Jag älskar dig"],
+    ["Norwegian", "Jeg elsker deg"],
+    ["Danish", "Jeg elsker dig"],
+    ["Finnish", "Minä rakastan sinua"],
+    ["Croatian", "Volim te"],
+    ["Serbian", "Волим те"],
+    ["Slovenian", "Ljubim te"],
+    ["Albanian", "Të dua"],
+    ["Irish", "Is breá liom thú"],
+    ["Welsh", "Rwy'n dy garu di"],
+    ["Latvian", "Es tevi mīlu"],
+    ["Lithuanian", "Aš tave myliu"],
+    ["Estonian", "Ma armastan sind"],
+    ["Armenian", "Ես քեզ սիրում եմ"],
+    ["Georgian", "მიყვარხარ"],
+    ["Japanese", "愛してる"],
+    ["Korean", "사랑해"],
+    ["Mandarin", "我爱你"],
+    ["Cantonese", "我愛你"],
+    ["Thai", "ฉันรักเธอ"],
+    ["Vietnamese", "Anh yêu em"],
+    ["Indonesian", "Aku cinta kamu"],
+    ["Malay", "Saya cinta padamu"],
+    ["Filipino", "Mahal kita"],
+    ["Swahili", "Nakupenda"],
+    ["Zulu", "Ngiyakuthanda"],
+    ["Afrikaans", "Ek is lief vir jou"],
+    ["Hawaiian", "Aloha wau iā ʻoe"],
+    ["Kurdish", "Ez ji te hez dikim"],
+    ["Persian", "دوستت دارم"],
+    ["Arabic", "أحبك"],
+    ["Hebrew", "אני אוהב אותך"],
+    ["Catalan", "T'estimo"],
+    ["Basque", "Maite zaitut"]
+  ];
+
+  var AMBER_PALETTE = [
+    "#f6c893", "#e6a46a", "#cf8149", "#fae0ba",
+    "#be6c3a", "#efb67b", "#da9259", "#f8d3a3"
+  ];
+  var FONT_FAMILY = 'Georgia, "Times New Roman", "Noto Serif", serif';
+
+  var canvas = document.getElementById("c");
+  var ctx = canvas.getContext("2d");
+  if (!ctx) { __showDiag("Canvas is not supported in this browser."); return; }
+
+  var stEl = document.getElementById("st");
+  var sbEl = document.getElementById("sb");
+  var capEl = document.getElementById("cap");
+  var pillEl = document.getElementById("pill");
+  var barEl = document.getElementById("bar");
+  var btnEl = document.getElementById("btn");
+
+  var vw = 360, vh = 720, dpr = 1;
+  var WW = 1080, WH = 2340;
+  var fontSize = 15.8, rowH = 18.0, gap = 6.2;
+  var gridRows = [];
+  var centerWord = { x: 0, y: 0, w: 80 };
+  var startZoom = 9.5;
+  var worldReady = false;
+
+  var MW = 1080, MH = 2340;
+  var photoCanvas = document.createElement("canvas");
+  var ambCanvas = document.createElement("canvas");
+  var mosCanvas = document.createElement("canvas");
+  var revCanvas = document.createElement("canvas");
+  var lodCanvas = document.createElement("canvas");
+  var revScale = 1;
+
+  var loadedImg = null;
+  var photoReady = false;
+  var mosaicReady = false;
+
+  /* Fast 256-entry tonal curve lookup table */
+  var tonalLUT = new Array(256);
+  (function() {
+    var i, v;
+    for (i = 0; i < 256; i++) {
+      v = Math.pow(i / 255, 0.78);
+      v = (v - 0.42) * 1.24 + 0.46;
+      if (v < 0) v = 0;
+      if (v > 1) v = 1;
+      tonalLUT[i] = Math.round(v * 255);
+    }
+  })();
+
+  /* Timeline matching the video rhythm (seconds) */
+  var T_TYPE_START = 0.18;
+  var T_TYPE_END   = 2.15;
+  var T_ZOOM_START = 4.35;
+  var T_ZOOM_END   = 10.60;
+  var T_CAP1_IN    = 6.10;
+  var T_CAP1_OUT   = 9.85;
+  var T_REV_START  = 10.60;
+  var T_REV_END    = 13.45;
+  var T_FINAL_UI   = 14.15;
+
+  var startMs = null, lastNow = null, elapsed = 0;
+  var isInteractive = false;
+  var capMode = -1;
+
+  /* Camera & glide physics state */
+  var zoom = 1, panX = 0, panY = 0;
+  var velX = 0, velY = 0;
+  var targetZoom = null, targetPanX = 0, targetPanY = 0;
+  var isDragging = false, isPinching = false;
+
+  var activePts = {}, activeIds = [], velSamples = [];
+  var lastPinchDist = 0, lastPinchMid = { x: 0, y: 0 };
+  var lastTapTime = 0, lastTapPos = { x: 0, y: 0 };
+  var downPos = { x: 0, y: 0 }, didDrag = false;
+
+  var pillVisible = false, pillTargetX = 0, pillTargetY = 0;
+  var pillX = 0, pillY = 0, pillTimer = null;
+
+  var raf = window.requestAnimationFrame ||
+    window.webkitRequestAnimationFrame ||
+    function(cb) { return setTimeout(function() { cb(+new Date()); }, 16); };
+
+  function shuffle(arr) {
+    var out = arr.slice(), i, j, tmp;
+    for (i = out.length - 1; i > 0; i--) {
+      j = Math.floor(Math.random() * (i + 1));
+      tmp = out[i]; out[i] = out[j]; out[j] = tmp;
+    }
+    return out;
+  }
+
+  function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+
+  function easeZoomGlide(p) {
+    p = clamp(p, 0, 1);
+    var s = p * p * (3 - 2 * p);
+    var e = 1 - Math.pow(1 - p, 2.0);
+    return 0.35 * s + 0.65 * e;
+  }
+
+  function easeInOutQuad(p) {
+    p = clamp(p, 0, 1);
+    return p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+  }
+
+  function clampPanStrict() {
+    if (zoom <= 1.0001) {
+      panX = (vw - vw * zoom) * 0.5;
+      panY = (vh - vh * zoom) * 0.5;
+      return;
+    }
+    panX = clamp(panX, vw - vw * zoom, 0);
+    panY = clamp(panY, vh - vh * zoom, 0);
+  }
+
+  function softClamp(v, lo, hi) {
+    if (v < lo) return lo + (v - lo) * 0.32;
+    if (v > hi) return hi + (v - hi) * 0.32;
+    return v;
+  }
+
+  function resize() {
+    vw = Math.max(300, window.innerWidth || document.documentElement.clientWidth || 360);
+    vh = Math.max(420, window.innerHeight || document.documentElement.clientHeight || 720);
+    dpr = Math.min(window.devicePixelRatio || 1, 2.2);
+
+    canvas.width = Math.round(vw * dpr);
+    canvas.height = Math.round(vh * dpr);
+    lodCanvas.width = canvas.width;
+    lodCanvas.height = canvas.height;
+
+    revScale = Math.min(dpr, 1.4);
+    revCanvas.width = Math.round(vw * revScale);
+    revCanvas.height = Math.round(vh * revScale);
+
+    capEl.style.fontSize = Math.min(25, Math.max(19, Math.round(vw * 0.052))) + "px";
+    clampPanStrict();
+  }
+
+  /* Unified brick-wall grid: "I love you" mathematically locked dead center */
+  function buildGrid() {
+    var aspect = vh / vw;
+    WW = 1080;
+    WH = Math.max(600, Math.round(WW * aspect));
+    rowH = WW / 60;
+    fontSize = rowH * 0.86;
+    gap = fontSize * 0.34;
+
+    var measCanvas = document.createElement("canvas");
+    var mCtx = measCanvas.getContext("2d");
+    mCtx.font = "700 " + fontSize + "px " + FONT_FAMILY;
+
+    var totalRows = Math.ceil(WH / rowH) + 3;
+    var centerIdx = Math.floor(totalRows / 2);
+    var yOffset = (WH * 0.5) - (centerIdx * rowH + rowH * 0.5);
+
+    var centerText = "I love you";
+    var centerW = mCtx.measureText(centerText).width;
+    var centerX = (WW - centerW) * 0.5;
+    centerWord = { x: centerX, y: centerIdx * rowH + yOffset, w: centerW };
+    startZoom = clamp((0.75 * WW) / Math.max(20, centerW), 3.0, 11.2);
+
+    var nonEnglish = [], k;
+    for (k = 0; k < WORDS.length; k++) {
+      if (WORDS[k][0] !== "English") nonEnglish.push(WORDS[k]);
+    }
+    var deck = shuffle(WORDS), nearDeck = shuffle(nonEnglish);
+    var di = 0, ni = 0;
+    function nextEntry(avoidEng) {
+      if (avoidEng) {
+        if (ni >= nearDeck.length) { nearDeck = shuffle(nonEnglish); ni = 0; }
+        return nearDeck[ni++];
+      }
+      if (di >= deck.length) { deck = shuffle(WORDS); di = 0; }
+      return deck[di++];
+    }
+
+    gridRows = [];
+    var r, ry, items, x, entry, tw, leftItems, isNear;
+    for (r = 0; r < totalRows; r++) {
+      ry = r * rowH + yOffset;
+      items = [];
+      isNear = Math.abs(r - centerIdx) <= 3;
+
+      if (r === centerIdx) {
+        leftItems = [];
+        x = centerX - gap;
+        while (x > -fontSize * 12) {
+          entry = nextEntry(true);
+          tw = Math.max(8, mCtx.measureText(entry[1]).width);
+          x -= tw;
+          leftItems.push({
+            x: x, w: tw, t: entry[1], l: entry[0],
+            col: AMBER_PALETTE[Math.floor(Math.random() * AMBER_PALETTE.length)],
+            al: 0.72 + Math.random() * 0.28, isCenter: false
+          });
+          x -= gap;
+        }
+        leftItems.reverse();
+        for (k = 0; k < leftItems.length; k++) items.push(leftItems[k]);
+        items.push({ x: centerX, w: centerW, t: centerText, l: "English", col: "#ffe8c2", al: 1.0, isCenter: true });
+        x = centerX + centerW + gap;
+        while (x < WW + fontSize * 12) {
+          entry = nextEntry(true);
+          tw = Math.max(8, mCtx.measureText(entry[1]).width);
+          items.push({
+            x: x, w: tw, t: entry[1], l: entry[0],
+            col: AMBER_PALETTE[Math.floor(Math.random() * AMBER_PALETTE.length)],
+            al: 0.72 + Math.random() * 0.28, isCenter: false
+          });
+          x += tw + gap;
+        }
+      } else {
+        x = -Math.random() * fontSize * 6 - fontSize * 2;
+        while (x < WW + fontSize * 6) {
+          entry = nextEntry(isNear && Math.abs(x - WW * 0.5) < WW * 0.35);
+          tw = Math.max(8, mCtx.measureText(entry[1]).width);
+          items.push({
+            x: x, w: tw, t: entry[1], l: entry[0],
+            col: AMBER_PALETTE[Math.floor(Math.random() * AMBER_PALETTE.length)],
+            al: 0.70 + Math.random() * 0.30, isCenter: false
+          });
+          x += tw + gap;
+        }
+      }
+      gridRows.push({ y: ry, items: items });
+    }
+
+    var targetW = Math.min(1200, Math.max(960, Math.round(vw * Math.min(dpr, 2.2))));
+    var targetH = Math.round(targetW * (WH / WW));
+    if (targetH > 2600) {
+      targetW = Math.round(targetW * (2600 / targetH));
+      targetH = 2600;
+    }
+    MW = targetW;
+    MH = targetH;
+
+    buildAmberCanvas();
+    worldReady = true;
+  }
+
+  function buildAmberCanvas() {
+    ambCanvas.width = MW;
+    ambCanvas.height = MH;
+    var aCtx = ambCanvas.getContext("2d");
+    var sc = MW / WW;
+    aCtx.fillStyle = "#080402";
+    aCtx.fillRect(0, 0, MW, MH);
+    aCtx.font = "700 " + (fontSize * sc) + "px " + FONT_FAMILY;
+    aCtx.textBaseline = "middle";
+
+    var r, row, cy, i, it;
+    for (r = 0; r < gridRows.length; r++) {
+      row = gridRows[r];
+      cy = (row.y + rowH * 0.5) * sc;
+      if (cy + rowH * sc < 0 || cy - rowH * sc > MH) continue;
+      for (i = 0; i < row.items.length; i++) {
+        it = row.items[i];
+        if ((it.x + it.w) * sc < 0 || it.x * sc > MW) continue;
+        aCtx.fillStyle = it.col;
+        aCtx.globalAlpha = it.al;
+        aCtx.fillText(it.t, it.x * sc, cy);
+      }
+    }
+    aCtx.globalAlpha = 1;
+  }
+
+  function buildPhotoTextures() {
+    photoCanvas.width = MW;
+    photoCanvas.height = MH;
+    var pCtx = photoCanvas.getContext("2d");
+
+    if (loadedImg && loadedImg.naturalWidth > 0) {
+      var swap = Math.abs(ROTATE) === 90 || Math.abs(ROTATE) === 270;
+      var sw = swap ? loadedImg.naturalHeight : loadedImg.naturalWidth;
+      var sh = swap ? loadedImg.naturalWidth : loadedImg.naturalHeight;
+      var sc = Math.max(MW / sw, MH / sh);
+
+      pCtx.fillStyle = "#060302";
+      pCtx.fillRect(0, 0, MW, MH);
+      pCtx.save();
+      pCtx.translate(MW * 0.5, MH * 0.5);
+      pCtx.rotate((ROTATE * Math.PI) / 180);
+      pCtx.scale(sc, sc);
+      pCtx.drawImage(loadedImg, -loadedImg.naturalWidth * 0.5, -loadedImg.naturalHeight * 0.5);
+      pCtx.restore();
+
+      try {
+        var imgData = pCtx.getImageData(0, 0, MW, MH);
+        var d = imgData.data, len = d.length, i, r, g, b, lum;
+        for (i = 0; i < len; i += 4) {
+          r = tonalLUT[d[i]];
+          g = tonalLUT[d[i + 1]];
+          b = tonalLUT[d[i + 2]];
+          lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          r = lum + (r - lum) * 1.22;
+          g = lum + (g - lum) * 1.22;
+          b = lum + (b - lum) * 1.22;
+          d[i]     = clamp(Math.round(r * 1.03 + 3), 0, 255);
+          d[i + 1] = clamp(Math.round(g * 1.00 + 1), 0, 255);
+          d[i + 2] = clamp(Math.round(b * 0.97),     0, 255);
+        }
+        pCtx.putImageData(imgData, 0, 0);
+      } catch (e) {}
+    } else {
+      pCtx.fillStyle = "#0c0604";
+      pCtx.fillRect(0, 0, MW, MH);
+      var cx = MW * 0.5, cy = MH * 0.5, sz = Math.min(MW, MH) * 0.36;
+      var gr = pCtx.createRadialGradient(cx, cy, sz * 0.1, cx, cy, sz * 1.35);
+      gr.addColorStop(0, "#fff5e4");
+      gr.addColorStop(0.45, "#f0868b");
+      gr.addColorStop(1, "#351611");
+      pCtx.fillStyle = gr;
+      pCtx.beginPath();
+      pCtx.moveTo(cx, cy + sz * 0.72);
+      pCtx.bezierCurveTo(cx - sz * 1.15, cy + sz * 0.05, cx - sz * 0.9, cy - sz * 0.85, cx, cy - sz * 0.25);
+      pCtx.bezierCurveTo(cx + sz * 0.9, cy - sz * 0.85, cx + sz * 1.15, cy + sz * 0.05, cx, cy + sz * 0.72);
+      pCtx.closePath();
+      pCtx.fill();
+    }
+
+    var maskCv = document.createElement("canvas");
+    maskCv.width = MW;
+    maskCv.height = MH;
+    var mCtx = maskCv.getContext("2d");
+    var wsc = MW / WW;
+    mCtx.font = "700 " + (fontSize * wsc) + "px " + FONT_FAMILY;
+    mCtx.textBaseline = "middle";
+    mCtx.fillStyle = "#ffffff";
+
+    var r, row, cy2, i, it;
+    for (r = 0; r < gridRows.length; r++) {
+      row = gridRows[r];
+      cy2 = (row.y + rowH * 0.5) * wsc;
+      if (cy2 + rowH * wsc < 0 || cy2 - rowH * wsc > MH) continue;
+      for (i = 0; i < row.items.length; i++) {
+        it = row.items[i];
+        if ((it.x + it.w) * wsc < 0 || it.x * wsc > MW) continue;
+        mCtx.fillText(it.t, it.x * wsc, cy2);
+      }
+    }
+    mCtx.globalCompositeOperation = "source-in";
+    mCtx.drawImage(photoCanvas, 0, 0);
+    mCtx.globalCompositeOperation = "source-over";
+
+    mosCanvas.width = MW;
+    mosCanvas.height = MH;
+    var outCtx = mosCanvas.getContext("2d");
+    outCtx.fillStyle = "#050302";
+    outCtx.fillRect(0, 0, MW, MH);
+    outCtx.globalAlpha = 0.05;
+    outCtx.drawImage(photoCanvas, 0, 0);
+    outCtx.globalAlpha = 1;
+    outCtx.drawImage(maskCv, 0, 0);
+    mosaicReady = true;
+  }
+
+  function loadPhoto(idx) {
+    if (idx >= PHOTOS.length) { photoReady = true; buildPhotoTextures(); return; }
+    var im = new Image();
+    im.onload = function() { loadedImg = im; photoReady = true; buildPhotoTextures(); };
+    im.onerror = function() { loadPhoto(idx + 1); };
+    im.src = PHOTOS[idx] + "?v=5";
+  }
+
+  /* 60fps native vector renderer for the seamless intro zoom-out */
+  function drawAmberVector(camZoom, camPanX, camPanY, revealP, centerGlowAmt, typeCount) {
+    var baseScale = (vw / WW) * dpr;
+    var totalScale = baseScale * camZoom;
+    var ox = camPanX * dpr;
+    var oy = camPanY * dpr;
+
+    var wx0 = (-camPanX) / (vw * camZoom) * WW - fontSize * 2;
+    var wy0 = (-camPanY) / (vh * camZoom) * WH - rowH;
+    var wx1 = (vw - camPanX) / (vw * camZoom) * WW + fontSize * 2;
+    var wy1 = (vh - camPanY) / (vh * camZoom) * WH + rowH;
+
+    var drawFs = fontSize * totalScale;
+    var maxDist = Math.sqrt((vw * 0.56) * (vw * 0.56) + (vh * 0.56) * (vh * 0.56));
+    var revealR = -0.60 * maxDist + revealP * (maxDist * 2.15);
+    var softBand = maxDist * 0.42;
+
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.font = "700 " + drawFs + "px " + FONT_FAMILY;
+    ctx.textBaseline = "middle";
+    ctx.shadowBlur = 0;
+
+    var r, row, i, it, sx, cy, wordCX, wordCY, dx, dy, dist, visAlpha;
+    if (revealP > 0.001) {
+      for (r = 0; r < gridRows.length; r++) {
+        row = gridRows[r];
+        if (row.y + rowH < wy0 || row.y > wy1) continue;
+        cy = (row.y + rowH * 0.5) * totalScale + oy;
+        for (i = 0; i < row.items.length; i++) {
+          it = row.items[i];
+          if (it.isCenter || it.x + it.w < wx0 || it.x > wx1) continue;
+          if (revealP < 0.999) {
+            wordCX = (it.x + it.w * 0.5) * (vw / WW) * camZoom + camPanX;
+            wordCY = (row.y + rowH * 0.5) * (vw / WW) * camZoom + camPanY;
+            dx = wordCX - vw * 0.5;
+            dy = wordCY - vh * 0.5;
+            dist = Math.sqrt(dx * dx + dy * dy);
+            visAlpha = clamp((revealR - dist) / softBand + 0.5, 0, 1);
+            if (visAlpha <= 0.01) continue;
+            visAlpha = visAlpha * visAlpha * (3 - 2 * visAlpha);
+          } else {
+            visAlpha = 1;
+          }
+          sx = it.x * totalScale + ox;
+          ctx.fillStyle = it.col;
+          ctx.globalAlpha = it.al * visAlpha;
+          ctx.fillText(it.t, sx, cy);
+        }
+      }
+    }
+
+    var cText = "I love you";
+    var shown = typeCount >= cText.length ? cText : cText.slice(0, typeCount);
+    var csx = centerWord.x * totalScale + ox;
+    var csy = (centerWord.y + rowH * 0.5) * totalScale + oy;
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = centerGlowAmt > 0.05 ? "#fff0d8" : "#f6c893";
+    if (centerGlowAmt > 0.02) {
+      ctx.shadowColor = "rgba(255,162,82," + (0.95 * centerGlowAmt) + ")";
+      ctx.shadowBlur = Math.min(44, drawFs * 0.68) * centerGlowAmt;
+    }
+    ctx.fillText(shown, csx, csy);
+
+    if (elapsed >= T_TYPE_START - 0.1 && elapsed <= T_TYPE_END + 0.55) {
+      var curVis = elapsed < T_TYPE_END + 0.08 ? true : (Math.sin(elapsed * 11) > 0);
+      if (curVis) {
+        var tw = ctx.measureText(shown).width;
+        var curAlpha = elapsed > T_TYPE_END + 0.1 ? clamp(1 - (elapsed - T_TYPE_END - 0.1) / 0.45, 0, 1) : 1;
+        ctx.globalAlpha = curAlpha;
+        ctx.fillStyle = "#fff4df";
+        ctx.fillRect(csx + tw + Math.max(3, drawFs * 0.08), csy - drawFs * 0.46, Math.max(2.5, drawFs * 0.06), drawFs * 0.92);
+      }
+    }
+    ctx.shadowBlur = 0;
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+
+  /* Crisp live vector LOD when zoomed in deeply (zero blurriness at 2.4x–7.5x!) */
+  function drawMosaicVectorLOD() {
+    var lw = lodCanvas.width, lh = lodCanvas.height;
+    var lCtx = lodCanvas.getContext("2d");
+    var baseScale = (vw / WW) * dpr;
+    var totalScale = baseScale * zoom;
+    var ox = panX * dpr, oy = panY * dpr;
+
+    var wx0 = (-panX) / (vw * zoom) * WW - fontSize * 2;
+    var wy0 = (-panY) / (vh * zoom) * WH - rowH;
+    var wx1 = (vw - panX) / (vw * zoom) * WW + fontSize * 2;
+    var wy1 = (vh - panY) / (vh * zoom) * WH + rowH;
+
+    lCtx.setTransform(1, 0, 0, 1, 0, 0);
+    lCtx.globalCompositeOperation = "source-over";
+    lCtx.clearRect(0, 0, lw, lh);
+    lCtx.font = "700 " + (fontSize * totalScale) + "px " + FONT_FAMILY;
+    lCtx.textBaseline = "middle";
+    lCtx.fillStyle = "#ffffff";
+
+    var r, row, cy, i, it;
+    for (r = 0; r < gridRows.length; r++) {
+      row = gridRows[r];
+      if (row.y + rowH < wy0 || row.y > wy1) continue;
+      cy = (row.y + rowH * 0.5) * totalScale + oy;
+      for (i = 0; i < row.items.length; i++) {
+        it = row.items[i];
+        if (it.x + it.w < wx0 || it.x > wx1) continue;
+        lCtx.fillText(it.t, it.x * totalScale + ox, cy);
+      }
+    }
+    lCtx.globalCompositeOperation = "source-in";
+    lCtx.drawImage(photoCanvas, panX * dpr, panY * dpr, vw * zoom * dpr, vh * zoom * dpr);
+    lCtx.globalCompositeOperation = "source-over";
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = "#040201";
+    ctx.fillRect(0, 0, lw, lh);
+    ctx.drawImage(lodCanvas, 0, 0);
+  }
+
+  function findLang(sx, sy) {
+    if (!worldReady || gridRows.length === 0) return null;
+    var wx = ((sx - panX) / (vw * zoom)) * WW;
+    var wy = ((sy - panY) / (vh * zoom)) * WH;
+    var r = Math.floor((wy - gridRows[0].y) / rowH);
+    if (r < 0 || r >= gridRows.length) return null;
+    var items = gridRows[r].items;
+    var best = null, bestD = 999999, i, it, d;
+    for (i = 0; i < items.length; i++) {
+      it = items[i];
+      if (wx >= it.x - gap * 0.45 && wx <= it.x + it.w + gap * 0.45) return it.l;
+      d = Math.min(Math.abs(wx - it.x), Math.abs(wx - (it.x + it.w)));
+      if (d < bestD) { bestD = d; best = it.l; }
+    }
+    return best;
+  }
+
+  function showPill(sx, sy, label) {
+    if (!label) return;
+    pillEl.textContent = label;
+    pillTargetX = clamp(sx, 62, vw - 62);
+    pillTargetY = Math.max(76, sy - 34);
+    if (!pillVisible) {
+      pillX = pillTargetX;
+      pillY = pillTargetY;
+      pillEl.style.left = pillX + "px";
+      pillEl.style.top = pillY + "px";
+      pillVisible = true;
+      pillEl.className = "on";
+    }
+    if (pillTimer) clearTimeout(pillTimer);
+  }
+
+  function scheduleHidePill(ms) {
+    if (pillTimer) clearTimeout(pillTimer);
+    pillTimer = setTimeout(function() {
+      pillVisible = false;
+      pillEl.className = "";
+    }, ms || 900);
+  }
+
+  function setCaptionMode(mode) {
+    if (capMode === mode) return;
+    capMode = mode;
+    if (mode === 0) {
+      capEl.className = ""; stEl.className = "st"; sbEl.className = "sb"; barEl.className = "";
+    } else if (mode === 1) {
+      capEl.innerHTML = "I love you, in every<br>language I could find";
+      capEl.className = "on"; stEl.className = "st on"; sbEl.className = "sb"; barEl.className = "";
+    } else if (mode === 2) {
+      capEl.innerHTML = "until it became you";
+      capEl.className = "on"; stEl.className = "st on"; sbEl.className = "sb on"; barEl.className = "on";
+    } else if (mode === 3) {
+      capEl.className = ""; stEl.className = "st"; sbEl.className = "sb on"; barEl.className = "on";
+    }
+  }
+
+  function frame(now) {
+    if (startMs === null) { startMs = now; lastNow = now; }
+    var dt = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
+    lastNow = now;
+    elapsed = (now - startMs) / 1000;
+
+    if (elapsed > T_REV_START - 0.15 && !mosaicReady) {
+      startMs = now - (T_REV_START - 0.15) * 1000;
+      elapsed = T_REV_START - 0.15;
+    }
+
+    if (isInteractive) {
+      if (targetZoom !== null) {
+        var lf = 1 - Math.pow(0.0015, dt);
+        zoom += (targetZoom - zoom) * lf;
+        panX += (targetPanX - panX) * lf;
+        panY += (targetPanY - panY) * lf;
+        if (Math.abs(targetZoom - zoom) < 0.004 && Math.abs(targetPanX - panX) < 0.4 && Math.abs(targetPanY - panY) < 0.4) {
+          zoom = targetZoom; panX = targetPanX; panY = targetPanY; targetZoom = null;
+        }
+        clampPanStrict();
+      } else if (!isDragging && !isPinching) {
+        if (zoom < 1.0) {
+          var zs = 1 - Math.pow(0.001, dt);
+          zoom += (1.0 - zoom) * zs;
+          panX += ((vw - vw * zoom) * 0.5 - panX) * zs;
+          panY += ((vh - vh * zoom) * 0.5 - panY) * zs;
+          if (zoom > 0.996) { zoom = 1.0; panX = 0; panY = 0; }
+        } else {
+          if (Math.abs(velX) > 2 || Math.abs(velY) > 2) {
+            panX += velX * dt;
+            panY += velY * dt;
+            var damp = Math.pow(0.055, dt);
+            velX *= damp;
+            velY *= damp;
+          } else {
+            velX = 0; velY = 0;
+          }
+          var minX = vw - vw * zoom, minY = vh - vh * zoom;
+          var es = 1 - Math.pow(0.002, dt);
+          if (panX < minX) { panX += (minX - panX) * es; velX *= 0.6; }
+          if (panX > 0)    { panX += (0 - panX) * es;    velX *= 0.6; }
+          if (panY < minY) { panY += (minY - panY) * es; velY *= 0.6; }
+          if (panY > 0)    { panY += (0 - panY) * es;    velY *= 0.6; }
+        }
+      }
+
+      if (pillVisible) {
+        var pl = 1 - Math.pow(0.0005, dt);
+        pillX += (pillTargetX - pillX) * pl;
+        pillY += (pillTargetY - pillY) * pl;
+        pillEl.style.left = pillX.toFixed(1) + "px";
+        pillEl.style.top = pillY.toFixed(1) + "px";
+      }
+
+      if (elapsed >= T_FINAL_UI) {
+        setCaptionMode(zoom > 1.18 ? 3 : 2);
+      }
+    }
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = "#080402";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    if (elapsed < T_ZOOM_START) {
+      setCaptionMode(0);
+      var tc = elapsed < T_TYPE_START ? 0 :
+        Math.min(10, Math.floor(((elapsed - T_TYPE_START) / (T_TYPE_END - T_TYPE_START)) * 10) + 1);
+      drawAmberVector(startZoom, vw * (1 - startZoom) * 0.5, vh * (1 - startZoom) * 0.5, 0, 1.0, tc);
+    } else if (elapsed < T_REV_START) {
+      setCaptionMode((elapsed >= T_CAP1_IN && elapsed < T_CAP1_OUT) ? 1 : 0);
+      var zp = clamp((elapsed - T_ZOOM_START) / (T_ZOOM_END - T_ZOOM_START), 0, 1);
+      var cz = Math.pow(startZoom, 1 - easeZoomGlide(zp));
+      var cpx = vw * (1 - cz) * 0.5, cpy = vh * (1 - cz) * 0.5;
+      var revWallP = clamp((elapsed - T_ZOOM_START) / 2.25, 0, 1);
+      var centerGlow = clamp(1 - (elapsed - (T_ZOOM_START + 1.0)) / 1.8, 0, 1);
+
+      if (cz >= 1.95) {
+        drawAmberVector(cz, cpx, cpy, revWallP, centerGlow, 10);
+      } else if (cz > 1.55) {
+        var blend = (1.95 - cz) / 0.40;
+        ctx.drawImage(ambCanvas, cpx * dpr, cpy * dpr, vw * cz * dpr, vh * cz * dpr);
+        ctx.globalAlpha = 1 - blend;
+        drawAmberVector(cz, cpx, cpy, 1.0, centerGlow, 10);
+        ctx.globalAlpha = 1;
+      } else {
+        ctx.drawImage(ambCanvas, cpx * dpr, cpy * dpr, vw * cz * dpr, vh * cz * dpr);
+      }
+    } else if (elapsed < T_REV_END) {
+      setCaptionMode(0);
+      var rp = easeInOutQuad((elapsed - T_REV_START) / (T_REV_END - T_REV_START));
+      ctx.drawImage(ambCanvas, 0, 0, canvas.width, canvas.height);
+
+      var rw = revCanvas.width, rh = revCanvas.height;
+      var rCtx = revCanvas.getContext("2d");
+      var maxR = Math.sqrt((rw * 0.5) * (rw * 0.5) + (rh * 0.5) * (rh * 0.5));
+      var rIn = (-0.35 + rp * 1.52) * maxR;
+      var rOut = rIn + 0.48 * maxR;
+
+      rCtx.setTransform(1, 0, 0, 1, 0, 0);
+      rCtx.globalCompositeOperation = "source-over";
+      rCtx.clearRect(0, 0, rw, rh);
+      rCtx.drawImage(mosCanvas, 0, 0, rw, rh);
+      rCtx.globalCompositeOperation = "destination-in";
+      var grad = rCtx.createRadialGradient(rw * 0.5, rh * 0.5, Math.max(0, rIn), rw * 0.5, rh * 0.5, Math.max(1, rOut));
+      grad.addColorStop(0, "rgba(0,0,0,1)");
+      grad.addColorStop(1, "rgba(0,0,0,0)");
+      rCtx.fillStyle = grad;
+      rCtx.fillRect(0, 0, rw, rh);
+      rCtx.globalCompositeOperation = "source-over";
+      ctx.drawImage(revCanvas, 0, 0, canvas.width, canvas.height);
+
+      var glint = Math.sin(clamp((rp - 0.1) / 0.55, 0, 1) * Math.PI) * 0.18;
+      if (glint > 0.005) {
+        var gg = ctx.createRadialGradient(canvas.width * 0.5, canvas.height * 0.48, 10, canvas.width * 0.5, canvas.height * 0.48, Math.max(canvas.width, canvas.height) * 0.55);
+        gg.addColorStop(0, "rgba(255,242,222," + glint + ")");
+        gg.addColorStop(1, "rgba(255,210,160,0)");
+        ctx.fillStyle = gg;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+      if (rp > 0.92) isInteractive = true;
+    } else {
+      isInteractive = true;
+      if (elapsed >= T_FINAL_UI && capMode === 0) setCaptionMode(zoom > 1.18 ? 3 : 2);
+      if (zoom >= 2.4 && photoReady) {
+        drawMosaicVectorLOD();
+      } else {
+        ctx.fillStyle = "#050302";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(mosCanvas, panX * dpr, panY * dpr, vw * zoom * dpr, vh * zoom * dpr);
+      }
+    }
+
+    raf(frame);
+  }
+
+  function replay() {
+    zoom = 1; panX = 0; panY = 0; velX = 0; velY = 0; targetZoom = null;
+    isInteractive = false; isDragging = false; isPinching = false;
+    activePts = {}; activeIds = []; velSamples = [];
+    pillVisible = false; pillEl.className = "";
+    setCaptionMode(0);
+    buildGrid();
+    if (photoReady) buildPhotoTextures();
+    startMs = null; lastNow = null;
+  }
+
+  btnEl.addEventListener("click", replay);
+
+  function addId(id) { if (activeIds.indexOf(id) === -1) activeIds.push(id); }
+  function remId(id) { var idx = activeIds.indexOf(id); if (idx !== -1) activeIds.splice(idx, 1); }
+  function dist2(a, b) { var dx = b.x - a.x, dy = b.y - a.y; return Math.sqrt(dx * dx + dy * dy); }
+
+  function pushVelSample(x, y) {
+    var now = +new Date();
+    velSamples.push({ x: x, y: y, t: now });
+    while (velSamples.length > 0 && now - velSamples[0].t > 100) velSamples.shift();
+  }
+
+  function computeReleaseVelocity() {
+    if (velSamples.length < 2) return { vx: 0, vy: 0 };
+    var first = velSamples[0], last = velSamples[velSamples.length - 1];
+    var dt = (last.t - first.t) / 1000;
+    if (dt < 0.012) return { vx: 0, vy: 0 };
+    var vx = (last.x - first.x) / dt, vy = (last.y - first.y) / dt;
+    var speed = Math.sqrt(vx * vx + vy * vy), maxSpeed = 2400;
+    if (speed > maxSpeed) { vx = (vx / speed) * maxSpeed; vy = (vy / speed) * maxSpeed; }
+    return { vx: vx, vy: vy };
+  }
+
+  function handleStart(id, x, y) {
+    if (!isInteractive || !mosaicReady) return;
+    targetZoom = null; velX = 0; velY = 0;
+    activePts[id] = { x: x, y: y }; addId(id);
+    if (activeIds.length === 1) {
+      isDragging = true; isPinching = false;
+      downPos = { x: x, y: y }; didDrag = false;
+      velSamples = [{ x: x, y: y, t: +new Date() }];
+      showPill(x, y, findLang(x, y));
+    } else {
+      isDragging = false; isPinching = true;
+      pillVisible = false; pillEl.className = ""; velSamples = [];
+      var p1 = activePts[activeIds[0]], p2 = activePts[activeIds[1]];
+      lastPinchDist = dist2(p1, p2);
+      lastPinchMid = { x: (p1.x + p2.x) * 0.5, y: (p1.y + p2.y) * 0.5 };
+    }
+  }
+
+  function handleMove(id, x, y) {
+    if (!isInteractive || !mosaicReady || !activePts[id]) return;
+    var prev = activePts[id], curr = { x: x, y: y };
+    activePts[id] = curr;
+    if (activeIds.length >= 2) {
+      isPinching = true;
+      var p1 = activePts[activeIds[0]], p2 = activePts[activeIds[1]];
+      var d = dist2(p1, p2), mid = { x: (p1.x + p2.x) * 0.5, y: (p1.y + p2.y) * 0.5 };
+      if (lastPinchDist > 8) {
+        var oz = zoom, nz = clamp(oz * (d / lastPinchDist), 0.88, 7.5);
+        var fx = (lastPinchMid.x - panX) / (vw * oz), fy = (lastPinchMid.y - panY) / (vh * oz);
+        zoom = nz;
+        if (nz < 1.0) {
+          panX = (vw - vw * nz) * 0.5 + (mid.x - vw * 0.5) * 0.15;
+          panY = (vh - vh * nz) * 0.5 + (mid.y - vh * 0.5) * 0.15;
+        } else {
+          panX = softClamp(mid.x - fx * vw * nz, vw - vw * nz, 0);
+          panY = softClamp(mid.y - fy * vh * nz, vh - vh * nz, 0);
+        }
+      }
+      lastPinchDist = d; lastPinchMid = mid;
+    } else {
+      if (dist2(curr, downPos) > 7) didDrag = true;
+      if (zoom > 1.01) {
+        var minX = vw - vw * zoom, minY = vh - vh * zoom;
+        var nx = panX + (curr.x - prev.x), ny = panY + (curr.y - prev.y);
+        if (nx < minX || nx > 0) nx = panX + (curr.x - prev.x) * 0.35;
+        if (ny < minY || ny > 0) ny = panY + (curr.y - prev.y) * 0.35;
+        panX = nx; panY = ny;
+        pushVelSample(curr.x, curr.y);
+      }
+      showPill(curr.x, curr.y, findLang(curr.x, curr.y));
+    }
+  }
+
+  function handleEnd(id) {
+    if (!activePts[id]) return;
+    var endPos = activePts[id];
+    delete activePts[id]; remId(id);
+    if (activeIds.length === 0) {
+      var wasPinch = isPinching;
+      isDragging = false; isPinching = false;
+      if (!wasPinch) {
+        var now = +new Date();
+        if (!didDrag && now - lastTapTime < 300 && dist2(endPos, lastTapPos) < 30) {
+          velX = 0; velY = 0;
+          if (zoom > 1.35) {
+            targetZoom = 1.0; targetPanX = 0; targetPanY = 0;
+          } else {
+            var nz = 3.2;
+            var fx = (endPos.x - panX) / (vw * zoom), fy = (endPos.y - panY) / (vh * zoom);
+            targetZoom = nz;
+            targetPanX = clamp(vw * 0.5 - fx * vw * nz, vw - vw * nz, 0);
+            targetPanY = clamp(vh * 0.5 - fy * vh * nz, vh - vh * nz, 0);
+          }
+          lastTapTime = 0;
+        } else {
+          lastTapTime = now; lastTapPos = endPos;
+          if (zoom > 1.01 && didDrag) {
+            var rv = computeReleaseVelocity();
+            velX = rv.vx; velY = rv.vy;
+          }
+        }
+        scheduleHidePill(900);
+      }
+      velSamples = []; lastPinchDist = 0;
+    } else if (activeIds.length === 1) {
+      isPinching = false; isDragging = true;
+      var rem = activePts[activeIds[0]];
+      downPos = { x: rem.x, y: rem.y };
+      velSamples = [{ x: rem.x, y: rem.y, t: +new Date() }];
+      lastPinchDist = 0;
+    }
+  }
+
+  if (window.PointerEvent) {
+    canvas.addEventListener("pointerdown", function(e) {
+      if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+      handleStart("p" + e.pointerId, e.clientX, e.clientY);
+    });
+    canvas.addEventListener("pointermove", function(e) { handleMove("p" + e.pointerId, e.clientX, e.clientY); });
+    canvas.addEventListener("pointerup", function(e) { handleEnd("p" + e.pointerId); });
+    canvas.addEventListener("pointercancel", function(e) { handleEnd("p" + e.pointerId); });
+  } else {
+    canvas.addEventListener("touchstart", function(e) {
+      var i, t;
+      for (i = 0; i < e.changedTouches.length; i++) { t = e.changedTouches[i]; handleStart("t" + t.identifier, t.clientX, t.clientY); }
+    }, false);
+    canvas.addEventListener("touchmove", function(e) {
+      var i, t; e.preventDefault();
+      for (i = 0; i < e.changedTouches.length; i++) { t = e.changedTouches[i]; handleMove("t" + t.identifier, t.clientX, t.clientY); }
+    }, { passive: false });
+    canvas.addEventListener("touchend", function(e) {
+      var i, t;
+      for (i = 0; i < e.changedTouches.length; i++) { t = e.changedTouches[i]; handleEnd("t" + t.identifier); }
+    }, false);
+    canvas.addEventListener("touchcancel", function(e) {
+      var i, t;
+      for (i = 0; i < e.changedTouches.length; i++) { t = e.changedTouches[i]; handleEnd("t" + t.identifier); }
+    }, false);
+  }
+
+  canvas.addEventListener("wheel", function(e) {
+    if (!isInteractive || !mosaicReady) return;
+    e.preventDefault(); velX = 0; velY = 0;
+    var baseZ = targetZoom !== null ? targetZoom : zoom;
+    var baseX = targetZoom !== null ? targetPanX : panX;
+    var baseY = targetZoom !== null ? targetPanY : panY;
+    var nz = clamp(baseZ * (e.deltaY < 0 ? 1.18 : 0.85), 1.0, 7.5);
+    var fx = (e.clientX - baseX) / (vw * baseZ), fy = (e.clientY - baseY) / (vh * baseZ);
+    targetZoom = nz;
+    targetPanX = clamp(e.clientX - fx * vw * nz, vw - vw * nz, 0);
+    targetPanY = clamp(e.clientY - fy * vh * nz, vh - vh * nz, 0);
+  }, { passive: false });
+
+  var lastW = vw, resizeTimer = null;
+  window.addEventListener("resize", function() {
+    var nw = window.innerWidth || vw;
+    var changed = Math.abs(nw - lastW) > 50;
+    resize();
+    if (changed) {
+      lastW = nw;
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function() {
+        buildGrid();
+        if (photoReady) buildPhotoTextures();
+      }, 200);
+    }
+  });
+
+  window.__appStarted = true;
+  resize();
+  buildGrid();
+  loadPhoto(0);
+  setTimeout(function() {
+    if (!mosaicReady) {
+      try { photoReady = true; buildPhotoTextures(); } catch (err) { __showDiag("Mosaic error: " + err.message); }
+    }
+  }, 5500);
+  raf(frame);
+})();
+</script>
+</body>
+</html>
