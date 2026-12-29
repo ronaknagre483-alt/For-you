@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>For you Rounak</title>
+<meta property="og:title" content="For you Rounak">
+<meta property="og:description" content="I love you, in every language I could find">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+html,body{
+  width:100%;height:100%;
+  overflow:hidden;
+  overscroll-behavior:none;
+  background:#0d0805;
+  color:#ffe9c8;
+  font-family:Georgia,"Times New Roman",serif;
+  -webkit-user-select:none;
+  user-select:none;
+  touch-action:none;
+}
+#c{
+  position:fixed;top:0;right:0;bottom:0;left:0;
+  width:100%;height:100%;
+  display:block;
+  touch-action:none;
+  cursor:grab;
+}
+#c:active{cursor:grabbing}
+
+.st,.sb{
+  position:fixed;left:0;right:0;
+  pointer-events:none;z-index:5;
+  opacity:0;
+  transition:opacity 0.65s ease;
+}
+.st{
+  top:0;height:150px;
+  background:linear-gradient(to bottom,rgba(13,8,5,0.92) 0%,rgba(13,8,5,0.58) 46%,rgba(13,8,5,0) 100%);
+}
+.sb{
+  bottom:0;height:160px;
+  background:linear-gradient(to top,rgba(13,8,5,0.94) 0%,rgba(13,8,5,0.62) 48%,rgba(13,8,5,0) 100%);
+}
+.on{opacity:1!important}
+
+#cap{
+  position:fixed;
+  top:34px;
+  top:max(34px,calc(env(safe-area-inset-top,0px) + 28px));
+  left:20px;right:20px;
+  text-align:center;
+  font-family:Georgia,"Times New Roman",serif;
+  font-style:italic;
+  font-weight:400;
+  font-size:21px;
+  line-height:1.30;
+  letter-spacing:0.15px;
+  color:#f9efe2;
+  text-shadow:0 2px 16px rgba(0,0,0,0.94),0 0 14px rgba(13,8,5,0.88);
+  pointer-events:none;
+  z-index:10;
+  opacity:0;
+  transition:opacity 0.6s ease;
+}
+
+/* Floating language pill above finger during Touch & Hold glide */
+#pill{
+  position:fixed;left:0;top:0;
+  padding:7px 20px;
+  border-radius:999px;
+  background:rgba(18,11,7,0.90);
+  border:1.5px solid rgba(255,226,188,0.68);
+  color:#fff7ec;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  font-size:15px;
+  font-weight:500;
+  letter-spacing:0.15px;
+  box-shadow:0 8px 26px rgba(0,0,0,0.72),0 0 14px rgba(255,200,140,0.12);
+  pointer-events:none;
+  z-index:25;
+  opacity:0;
+  transform:translate3d(-999px,-999px,0) translate(-50%,-100%);
+  transition:opacity 0.16s ease;
+  white-space:nowrap;
+  will-change:transform,opacity;
+}
+
+/* "Touch and hold the photo" hint pill */
+#hint-wrap{
+  position:fixed;
+  bottom:76px;
+  bottom:max(76px,calc(env(safe-area-inset-bottom,0px) + 68px));
+  left:0;right:0;
+  display:flex;
+  justify-content:center;
+  pointer-events:none;
+  z-index:14;
+  opacity:0;
+  transition:opacity 0.45s ease;
+}
+#hint{
+  padding:10px 22px;
+  border-radius:999px;
+  background:rgba(20,14,10,0.76);
+  border:1px solid rgba(255,232,205,0.14);
+  color:rgba(255,248,240,0.92);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  font-size:14px;
+  font-weight:500;
+  letter-spacing:0.15px;
+  box-shadow:0 4px 18px rgba(0,0,0,0.52);
+  white-space:nowrap;
+}
+
+/* Clean subtle "Play again" text button at bottom */
+#bar{
+  position:fixed;
+  bottom:18px;
+  bottom:max(18px,calc(env(safe-area-inset-bottom,0px) + 12px));
+  left:0;right:0;
+  display:flex;
+  justify-content:center;
+  z-index:16;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 0.6s ease;
+}
+#bar.on{pointer-events:auto}
+#btn{
+  padding:12px 26px;
+  border:none;
+  background:transparent;
+  color:rgba(255,246,236,0.84);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  font-size:15px;
+  font-weight:400;
+  letter-spacing:0.2px;
+  text-shadow:0 1px 10px rgba(0,0,0,0.92);
+  cursor:pointer;
+  transition:transform 0.14s ease,color 0.2s ease;
+}
+#btn:active{
+  transform:scale(0.94);
+  color:#ffffff;
+}
+
+#err{
+  position:fixed;top:35%;left:18px;right:18px;
+  padding:14px;border-radius:12px;
+  background:rgba(40,12,10,0.92);
+  border:1px solid #ff8a7a;
+  text-align:center;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:14px;line-height:1.5;color:#ffd0c7;
+  z-index:99;display:none;
+}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="st" id="st"></div>
+<div class="sb" id="sb"></div>
+<div id="cap"></div>
+<div id="pill"></div>
+<div id="hint-wrap"><div id="hint">Touch and hold the photo</div></div>
+<div id="bar"><button id="btn" type="button">Play again</button></div>
+<div id="err"></div>
+
+<script>
+window.__appStarted = false;
+function __showDiag(msg) {
+  var el = document.getElementById("err");
+  if (el) { el.style.display = "block"; el.textContent = msg; }
+}
+window.onerror = function(msg, src, line) {
+  __showDiag("Script error (line " + line + "): " + msg);
+};
+setTimeout(function() {
+  if (!window.__appStarted) {
+    __showDiag("Page script did not start. Please screenshot this screen.");
+  }
+}, 2800);
+</script>
+
+<script>
+(function() {
+  /* Exact uploaded photo name first; change ROTATE to 90, -90, or 180 if you want it turned */
+  var PHOTOS = [
+    "./IMG_20261229_210104.jpg",
+    "./IMG_20261229_210104.JPG",
+    "./IMG_20261229_210104.jpeg",
+    "./photo.jpg",
+    "./photo.png"
+  ];
+  var ROTATE = 0;
+
+  var WORDS = [
+    ["English", "I love you"],
+    ["Hindi", "मुझे तुमसे प्यार है"],
+    ["Marathi", "माझं तुझ्यावर प्रेम आहे"],
+    ["Bengali", "আমি তোমাকে ভালোবাসি"],
+    ["Assamese", "মই তোমাক ভাল পাওঁ"],
+    ["Punjabi", "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ"],
+    ["Gujarati", "હું તને પ્રેમ કરું છું"],
+    ["Tamil", "நான் உன்னை காதலிக்கிறேன்"],
+    ["Telugu", "నేను నిన్ను ప్రేమిస్తున్నాను"],
+    ["Kannada", "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ"],
+    ["Malayalam", "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു"],
+    ["Odia", "ମୁଁ ତୁମକୁ ଭଲ ପାଏ"],
+    ["Nepali", "म तिमीलाई माया गर्छु"],
+    ["Sinhala", "මම ඔයාට ආදරෙයි"],
+    ["Urdu", "میں تم سے پیار کرتا ہوں"],
+    ["Spanish", "Te amo"],
+    ["French", "Je t'aime"],
+    ["Italian", "Ti amo"],
+    ["German", "Ich liebe dich"],
+    ["Portuguese", "Eu te amo"],
+    ["Dutch", "Ik hou van jou"],
+    ["Russian", "Я тебя люблю"],
+    ["Ukrainian", "Я тебе кохаю"],
+    ["Polish", "Kocham Cię"],
+    ["Czech", "Miluji tě"],
+    ["Slovak", "Ľúbim ťa"],
+    ["Romanian", "Te iubesc"],
+    ["Bulgarian", "Обичам те"],
+    ["Greek", "Σ' αγαπώ"],
+    ["Turkish", "Seni seviyorum"],
+    ["Hungarian", "Szeretlek"],
+    ["Swedish", "Jag älskar dig"],
+    ["Norwegian", "Jeg elsker deg"],
+    ["Danish", "Jeg elsker dig"],
+    ["Finnish", "Minä rakastan sinua"],
+    ["Croatian", "Volim te"],
+    ["Serbian", "Волим те"],
+    ["Slovenian", "Ljubim te"],
+    ["Albanian", "Të dua"],
+    ["Irish", "Is breá liom thú"],
+    ["Welsh", "Rwy'n dy garu di"],
+    ["Scottish Gaelic", "Tha gaol agam ort"],
+    ["Icelandic", "Ég elska þig"],
+    ["Latvian", "Es tevi mīlu"],
+    ["Lithuanian", "Aš tave myliu"],
+    ["Estonian", "Ma armastan sind"],
+    ["Maltese", "Inħobbok"],
+    ["Armenian", "Ես քեզ սիրում եմ"],
+    ["Georgian", "მიყვარხარ"],
+    ["Azerbaijani", "Mən səni sevirəm"],
+    ["Uzbek", "Men seni sevaman"],
+    ["Japanese", "愛してる"],
+    ["Korean", "사랑해"],
+    ["Mandarin", "我爱你"],
+    ["Cantonese", "我愛你"],
+    ["Thai", "ฉันรักเธอ"],
+    ["Vietnamese", "Anh yêu em"],
+    ["Indonesian", "Aku cinta kamu"],
+    ["Malay", "Saya cinta padamu"],
+    ["Filipino", "Mahal kita"],
+    ["Khmer", "ខ្ញុំស្រលាញ់អ្នក"],
+    ["Mongolian", "Би чамд хайртай"],
+    ["Swahili", "Nakupenda"],
+    ["Zulu", "Ngiyakuthanda"],
+    ["Afrikaans", "Ek is lief vir jou"],
+    ["Hawaiian", "Aloha wau iā ʻoe"],
+    ["Kurdish", "Ez ji te hez dikim"],
+    ["Persian", "دوستت دارم"],
+    ["Arabic", "أحبك"],
+    ["Hebrew", "אני אוהב אותך"],
+    ["Catalan", "T'estimo"],
+    ["Basque", "Maite zaitut"],
+    ["Esperanto", "Mi amas vin"]
+  ];
+
+  /* Warm copper-peach-amber palette for the dense woven text wall */
+  var AMBER_PALETTE = [
+    "#ffdfb8", "#f7be8c", "#ea9a68", "#f9cb9d",
+    "#d98152", "#c66c40", "#b35c35", "#944827",
+    "#f0aa75", "#ffcb97", "#cf784c", "#a3502e"
+  ];
+  var FONT_FAMILY = 'Georgia, "Times New Roman", "Noto Serif", serif';
+
+  var canvas = document.getElementById("c");
+  var ctx = canvas.getContext("2d");
+  if (!ctx) { __showDiag("Canvas is not supported in this browser."); return; }
+
+  var stEl = document.getElementById("st");
+  var sbEl = document.getElementById("sb");
+  var capEl = document.getElementById("cap");
+  var pillEl = document.getElementById("pill");
+  var hintWrap = document.getElementById("hint-wrap");
+  var barEl = document.getElementById("bar");
+  var btnEl = document.getElementById("btn");
+
+  /* Viewport metrics */
+  var vw = 360, vh = 780, dpr = 1;
+
+  /* Unified ultra-dense grid (~182 rows tall on phone, ~17.5 phrases across) */
+  var WW = 1080, WH = 2340;
+  var rowH = 12.85, fontSize = 11.55, gap = 2.4;
+  var gridRows = [];
+  var centerRowIdx = 0;
+  var centerWord = { x: 0, y: 0, w: 58 };
+  var startZoom = 13.8;
+  var worldReady = false;
+
+  /* High-res textures: razor sharp even at 3.0x Touch-Hold zoom during 60fps glide */
+  var MW = 1660, MH = 3600;
+  var AW = 1320, AH = 2860;
+  var PW = 1080, PH = 2340;
+  var ambCanvas = document.createElement("canvas");
+  var mosCanvas = document.createElement("canvas");
+  var photoCanvas = document.createElement("canvas");
+  var revCanvas = document.createElement("canvas");
+  var heroCanvas = document.createElement("canvas");
+  var lodCanvas = document.createElement("canvas");
+  var heroRect = { w: 0, h: 0, textW: 0, padX: 0, padY: 0, fs: 0 };
+
+  var loadedImg = null;
+  var photoReady = false;
+  var ambReady = false;
+  var mosaicReady = false;
+  var ambJobId = 0;
+  var mosJobId = 0;
+
+  /* Crisp vector LOD tile cached only after pausing zoomed in >= 2.6x */
+  var lodValid = false;
+  var lodZoom = 1, lodPanX = 0, lodPanY = 0;
+  var lodTimer = null;
+
+  /* Tonal LUT: luminous cream highlights, vivid midtones, deep espresso blacks */
+  var tonalLUT = new Array(256);
+  (function() {
+    var i, v;
+    for (i = 0; i < 256; i++) {
+      v = i / 255;
+      v = Math.pow(v, 0.72);
+      v = (v - 0.38) * 1.30 + 0.45;
+      if (v < 0) v = 0;
+      if (v > 1) v = 1;
+      tonalLUT[i] = Math.round(v * 255);
+    }
+  })();
+
+  /* Animation timeline (seconds) */
+  var T_CURSOR_IN  = 0.05;
+  var T_TYPE_START = 0.48;
+  var T_TYPE_END   = 2.78;
+  var T_CURSOR_OUT = 3.00;
+  var T_ZOOM_START = 4.30;
+  var T_ZOOM_END   = 10.60;
+  var T_CAP1_IN    = 6.35;
+  var T_CAP1_OUT   = 9.95;
+  var T_REV_START  = 10.85;
+  var T_REV_END    = 13.15;
+  var T_FINAL_UI   = 13.95;
+
+  var startMs = null, lastNow = null, elapsed = 0;
+  var isInteractive = false;
+  var uiMode = -1;
+
+  /* Interactive camera & Touch-and-Hold lens glide state */
+  var HOLD_ZOOM = 3.0;
+  var zoom = 1, panX = 0, panY = 0;
+  var targetZoom = 1, targetPanX = 0, targetPanY = 0;
+  var velX = 0, velY = 0;
+
+  var holdZoomActive = false;
+  var pinchMode = false;
+  var pinchLocked = false;
+  var isPanningLocked = false;
+  var springToTarget = false;
+
+  var activePts = {}, activeIds = [], velSamples = [];
+  var lastPinchDist = 0, lastPinchMid = { x: 0, y: 0 };
+  var lastTapTime = 0, lastTapPos = { x: 0, y: 0 };
+  var downPos = { x: 0, y: 0 }, didDrag = false;
+  var holdFinger = { x: 0, y: 0 };
+
+  /* Smooth GPU-composited language pill above finger */
+  var pillVisible = false, pillTargetX = 0, pillTargetY = 0;
+  var pillX = 0, pillY = 0, pillTimer = null;
+
+  var raf = window.requestAnimationFrame ||
+    window.webkitRequestAnimationFrame ||
+    function(cb) { return setTimeout(function() { cb(+new Date()); }, 16); };
+
+  function shuffle(arr) {
+    var out = arr.slice(), i, j, tmp;
+    for (i = out.length - 1; i > 0; i--) {
+      j = Math.floor(Math.random() * (i + 1));
+      tmp = out[i]; out[i] = out[j]; out[j] = tmp;
+    }
+    return out;
+  }
+
+  function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+
+  function easeDollyZoom(p) {
+    p = clamp(p, 0, 1);
+    var s = 0.5 - 0.5 * Math.cos(Math.PI * p);
+    var c = p * p * (3.0 - 2.0 * p);
+    return 0.5 * s + 0.5 * c;
+  }
+
+  function easeInOutQuad(p) {
+    p = clamp(p, 0, 1);
+    return p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+  }
+
+  function clampPanStrict() {
+    if (zoom <= 1.0001) {
+      panX = (vw - vw * zoom) * 0.5;
+      panY = (vh - vh * zoom) * 0.5;
+      return;
+    }
+    panX = clamp(panX, vw - vw * zoom, 0);
+    panY = clamp(panY, vh - vh * zoom, 0);
+  }
+
+  function softClamp(v, lo, hi) {
+    if (v < lo) return lo + (v - lo) * 0.30;
+    if (v > hi) return hi + (v - hi) * 0.30;
+    return v;
+  }
+
+  function resize() {
+    vw = Math.max(300, window.innerWidth || document.documentElement.clientWidth || 360);
+    vh = Math.max(420, window.innerHeight || document.documentElement.clientHeight || 780);
+    dpr = Math.min(window.devicePixelRatio || 1, 2.2);
+
+    canvas.width = Math.round(vw * dpr);
+    canvas.height = Math.round(vh * dpr);
+    lodCanvas.width = canvas.width;
+    lodCanvas.height = canvas.height;
+    lodValid = false;
+
+    var rScale = Math.min(dpr, 1.35);
+    revCanvas.width = Math.round(vw * rScale);
+    revCanvas.height = Math.round(vh * rScale);
+
+    capEl.style.fontSize = Math.min(25, Math.max(19, Math.round(vw * 0.054))) + "px";
+    clampPanStrict();
+  }
+
+  function buildHeroSprite() {
+    var fs = Math.round(Math.min(120, Math.max(76, vw * 0.145 * dpr)));
+    var padX = Math.round(fs * 0.85);
+    var padY = Math.round(fs * 0.72);
+    var tmp = document.createElement("canvas");
+    var tCtx = tmp.getContext("2d");
+    tCtx.font = "700 " + fs + "px " + FONT_FAMILY;
+    var tw = tCtx.measureText("I love you").width;
+
+    heroCanvas.width = Math.ceil(tw + padX * 2);
+    heroCanvas.height = Math.ceil(fs * 1.4 + padY * 2);
+    var hCtx = heroCanvas.getContext("2d");
+    hCtx.font = "700 " + fs + "px " + FONT_FAMILY;
+    hCtx.textBaseline = "middle";
+    hCtx.textAlign = "left";
+
+    var cy = heroCanvas.height * 0.5;
+    hCtx.shadowColor = "rgba(255,134,42,0.95)";
+    hCtx.shadowBlur = fs * 0.58;
+    hCtx.fillStyle = "#ffd19b";
+    hCtx.fillText("I love you", padX, cy);
+
+    hCtx.shadowColor = "rgba(255,180,98,0.85)";
+    hCtx.shadowBlur = fs * 0.24;
+    hCtx.fillStyle = "#ffedd4";
+    hCtx.fillText("I love you", padX, cy);
+
+    hCtx.shadowBlur = 0;
+    hCtx.fillStyle = "#fff6e7";
+    hCtx.fillText("I love you", padX, cy);
+
+    heroRect = {
+      w: heroCanvas.width,
+      h: heroCanvas.height,
+      textW: tw,
+      padX: padX,
+      padY: padY,
+      fs: fs
+    };
+  }
+
+  function buildGrid() {
+    var aspect = vh / vw;
+    WW = 1080;
+    WH = Math.max(600, Math.round(WW * aspect));
+
+    rowH = WW / 84;
+    fontSize = rowH * 0.90;
+    gap = fontSize * 0.21;
+
+    var measCanvas = document.createElement("canvas");
+    var mCtx = measCanvas.getContext("2d");
+    mCtx.font = "700 " + fontSize + "px " + FONT_FAMILY;
+
+    var totalRows = Math.ceil(WH / rowH) + 3;
+    centerRowIdx = Math.floor(totalRows / 2);
+    var yOffset = (WH * 0.5) - (centerRowIdx * rowH + rowH * 0.5);
+
+    var centerText = "I love you";
+    var centerW = mCtx.measureText(centerText).width;
+    var centerX = (WW - centerW) * 0.5;
+    centerWord = { x: centerX, y: centerRowIdx * rowH + yOffset, w: centerW };
+
+    startZoom = clamp((0.74 * WW) / Math.max(20, centerW), 5.0, 15.8);
+
+    var nonEnglish = [], k;
+    for (k = 0; k < WORDS.length; k++) {
+      if (WORDS[k][0] !== "English") nonEnglish.push(WORDS[k]);
+    }
+    var deck = shuffle(WORDS), nearDeck = shuffle(nonEnglish);
+    var di = 0, ni = 0;
+    function nextEntry(avoidEng) {
+      if (avoidEng) {
+        if (ni >= nearDeck.length) { nearDeck = shuffle(nonEnglish); ni = 0; }
+        return nearDeck[ni++];
+      }
+      if (di >= deck.length) { deck = shuffle(WORDS); di = 0; }
+      return deck[di++];
+    }
+
+    function pickAppearTime(distNorm, nearCenter) {
+      if (nearCenter) return 0.05 + distNorm * 0.45 + Math.random() * 0.28;
+      return 0.14 + distNorm * 0.68 + Math.random() * 0.22;
+    }
+
+    gridRows = [];
+    var r, ry, items, x, entry, tw, leftItems, isNear, cxNorm, cyNorm, dn;
+    var halfW = WW * 0.5, halfH = WH * 0.5;
+    var diagNorm = Math.sqrt(halfW * halfW + halfH * halfH);
+
+    for (r = 0; r < totalRows; r++) {
+      ry = r * rowH + yOffset;
+      items = [];
+      isNear = Math.abs(r - centerRowIdx) <= 5;
+      cyNorm = (ry + rowH * 0.5) - halfH;
+
+      if (r === centerRowIdx) {
+        leftItems = [];
+        x = centerX - gap;
+        while (x > -fontSize * 10) {
+          entry = nextEntry(true);
+          tw = Math.max(7, mCtx.measureText(entry[1]).width);
+          x -= tw;
+          cxNorm = (x + tw * 0.5) - halfW;
+          dn = clamp(Math.sqrt(cxNorm * cxNorm + cyNorm * cyNorm) / diagNorm, 0, 1);
+          leftItems.push({
+            x: x, w: tw, t: entry[1], l: entry[0],
+            col: AMBER_PALETTE[Math.floor(Math.random() * AMBER_PALETTE.length)],
+            al: 0.48 + Math.random() * 0.52,
+            ap: pickAppearTime(dn, true),
+            isCenter: false
+          });
+          x -= gap;
+        }
+        leftItems.reverse();
+        for (k = 0; k < leftItems.length; k++) items.push(leftItems[k]);
+        items.push({ x: centerX, w: centerW, t: centerText, l: "English", col: "#ffeacc", al: 1.0, ap: 0, isCenter: true });
+        x = centerX + centerW + gap;
+        while (x < WW + fontSize * 10) {
+          entry = nextEntry(true);
+          tw = Math.max(7, mCtx.measureText(entry[1]).width);
+          cxNorm = (x + tw * 0.5) - halfW;
+          dn = clamp(Math.sqrt(cxNorm * cxNorm + cyNorm * cyNorm) / diagNorm, 0, 1);
+          items.push({
+            x: x, w: tw, t: entry[1], l: entry[0],
+            col: AMBER_PALETTE[Math.floor(Math.random() * AMBER_PALETTE.length)],
+            al: 0.48 + Math.random() * 0.52,
+            ap: pickAppearTime(dn, true),
+            isCenter: false
+          });
+          x += tw + gap;
+        }
+      } else {
+        x = -Math.random() * fontSize * 5 - fontSize * 1.5;
+        while (x < WW + fontSize * 5) {
+          entry = nextEntry(isNear && Math.abs(x - halfW) < WW * 0.36);
+          tw = Math.max(7, mCtx.measureText(entry[1]).width);
+          cxNorm = (x + tw * 0.5) - halfW;
+          dn = clamp(Math.sqrt(cxNorm * cxNorm + cyNorm * cyNorm) / diagNorm, 0, 1);
+          items.push({
+            x: x, w: tw, t: entry[1], l: entry[0],
+            col: AMBER_PALETTE[Math.floor(Math.random() * AMBER_PALETTE.length)],
+            al: 0.50 + Math.random() * 0.50,
+            ap: pickAppearTime(dn, isNear),
+            isCenter: false
+          });
+          x += tw + gap;
+        }
+      }
+      gridRows.push({ y: ry, items: items });
+    }
+
+    var maxMosH = 3600;
+    MW = Math.min(1760, Math.max(1280, Math.round(vw * Math.min(dpr, 2.2) * 1.9)));
+    MH = Math.round(MW * aspect);
+    if (MH > maxMosH) {
+      MH = maxMosH;
+      MW = Math.round(MH / aspect);
+    }
+
+    AW = Math.min(1320, MW);
+    AH = Math.round(AW * aspect);
+    if (AH > 2900) {
+      AH = 2900;
+      AW = Math.round(AH / aspect);
+    }
+
+    PW = Math.min(1080, MW);
+    PH = Math.round(PW * aspect);
+
+    worldReady = true;
+    buildHeroSprite();
+    startAmberBuildAsync();
+  }
+
+  function startAmberBuildAsync() {
+    var job = ++ambJobId;
+    ambReady = false;
+    ambCanvas.width = AW;
+    ambCanvas.height = AH;
+    var aCtx = ambCanvas.getContext("2d");
+    var sc = AW / WW;
+    aCtx.fillStyle = "#0d0805";
+    aCtx.fillRect(0, 0, AW, AH);
+    aCtx.font = "700 " + (fontSize * sc) + "px " + FONT_FAMILY;
+    aCtx.textBaseline = "middle";
+
+    var r = 0;
+    function step() {
+      if (job !== ambJobId) return;
+      var end = Math.min(gridRows.length, r + 12);
+      var row, cy, i, it;
+      for (; r < end; r++) {
+        row = gridRows[r];
+        cy = (row.y + rowH * 0.5) * sc;
+        if (cy + rowH * sc < 0 || cy - rowH * sc > AH) continue;
+        for (i = 0; i < row.items.length; i++) {
+          it = row.items[i];
+          if ((it.x + it.w) * sc < 0 || it.x * sc > AW) continue;
+          aCtx.fillStyle = it.col;
+          aCtx.globalAlpha = it.al;
+          aCtx.fillText(it.t, it.x * sc, cy);
+        }
+      }
+      if (r < gridRows.length) {
+        setTimeout(step, 0);
+      } else {
+        aCtx.globalAlpha = 1;
+        var vt = aCtx.createLinearGradient(0, 0, 0, AH * 0.08);
+        vt.addColorStop(0, "rgba(13,8,5,0.75)");
+        vt.addColorStop(1, "rgba(13,8,5,0)");
+        aCtx.fillStyle = vt;
+        aCtx.fillRect(0, 0, AW, AH * 0.08);
+
+        var vb = aCtx.createLinearGradient(0, AH * 0.90, 0, AH);
+        vb.addColorStop(0, "rgba(13,8,5,0)");
+        vb.addColorStop(1, "rgba(13,8,5,0.85)");
+        aCtx.fillStyle = vb;
+        aCtx.fillRect(0, AH * 0.90, AW, AH * 0.10);
+        ambReady = true;
+      }
+    }
+    step();
+  }
+
+  function startPhotoMosaicAsync() {
+    var job = ++mosJobId;
+    mosaicReady = false;
+    lodValid = false;
+
+    photoCanvas.width = PW;
+    photoCanvas.height = PH;
+    var pCtx = photoCanvas.getContext("2d");
+
+    if (loadedImg && loadedImg.naturalWidth > 0) {
+      var swap = Math.abs(ROTATE) === 90 || Math.abs(ROTATE) === 270;
+      var sw = swap ? loadedImg.naturalHeight : loadedImg.naturalWidth;
+      var sh = swap ? loadedImg.naturalWidth : loadedImg.naturalHeight;
+      var sc = Math.max(PW / sw, PH / sh);
+
+      pCtx.fillStyle = "#080402";
+      pCtx.fillRect(0, 0, PW, PH);
+      pCtx.save();
+      pCtx.translate(PW * 0.5, PH * 0.5);
+      pCtx.rotate((ROTATE * Math.PI) / 180);
+      pCtx.scale(sc, sc);
+      pCtx.drawImage(loadedImg, -loadedImg.naturalWidth * 0.5, -loadedImg.naturalHeight * 0.5);
+      pCtx.restore();
+
+      try {
+        var imgData = pCtx.getImageData(0, 0, PW, PH);
+        var d = imgData.data, len = d.length, i, r, g, b, lum;
+        for (i = 0; i < len; i += 4) {
+          r = tonalLUT[d[i]];
+          g = tonalLUT[d[i + 1]];
+          b = tonalLUT[d[i + 2]];
+          lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          r = lum + (r - lum) * 1.30;
+          g = lum + (g - lum) * 1.30;
+          b = lum + (b - lum) * 1.30;
+          d[i]     = clamp(Math.round(r * 1.04 + 4), 0, 255);
+          d[i + 1] = clamp(Math.round(g * 1.01 + 2), 0, 255);
+          d[i + 2] = clamp(Math.round(b * 0.99),     0, 255);
+        }
+        pCtx.putImageData(imgData, 0, 0);
+      } catch (e) {}
+    } else {
+      pCtx.fillStyle = "#0d0805";
+      pCtx.fillRect(0, 0, PW, PH);
+      var cx = PW * 0.5, cy = PH * 0.5, sz = Math.min(PW, PH) * 0.36;
+      var gr = pCtx.createRadialGradient(cx, cy, sz * 0.1, cx, cy, sz * 1.35);
+      gr.addColorStop(0, "#fff5e4");
+      gr.addColorStop(0.45, "#f0868b");
+      gr.addColorStop(1, "#351611");
+      pCtx.fillStyle = gr;
+      pCtx.beginPath();
+      pCtx.moveTo(cx, cy + sz * 0.72);
+      pCtx.bezierCurveTo(cx - sz * 1.15, cy + sz * 0.05, cx - sz * 0.9, cy - sz * 0.85, cx, cy - sz * 0.25);
+      pCtx.bezierCurveTo(cx + sz * 0.9, cy - sz * 0.85, cx + sz * 1.15, cy + sz * 0.05, cx, cy + sz * 0.72);
+      pCtx.closePath();
+      pCtx.fill();
+    }
+
+    var maskCv = document.createElement("canvas");
+    maskCv.width = MW;
+    maskCv.height = MH;
+    var mCtx = maskCv.getContext("2d");
+    var wsc = MW / WW;
+    mCtx.font = "700 " + (fontSize * wsc) + "px " + FONT_FAMILY;
+    mCtx.textBaseline = "middle";
+    mCtx.fillStyle = "#ffffff";
+
+    var rowIdx = 0;
+    function stepMask() {
+      if (job !== mosJobId) {
+        maskCv.width = 1; maskCv.height = 1;
+        return;
+      }
+      var end = Math.min(gridRows.length, rowIdx + 12);
+      var row, cy2, i, it;
+      for (; rowIdx < end; rowIdx++) {
+        row = gridRows[rowIdx];
+        cy2 = (row.y + rowH * 0.5) * wsc;
+        if (cy2 + rowH * wsc < 0 || cy2 - rowH * wsc > MH) continue;
+        for (i = 0; i < row.items.length; i++) {
+          it = row.items[i];
+          if ((it.x + it.w) * wsc < 0 || it.x * wsc > MW) continue;
+          mCtx.fillText(it.t, it.x * wsc, cy2);
+        }
+      }
+      if (rowIdx < gridRows.length) {
+        setTimeout(stepMask, 0);
+      } else {
+        mCtx.globalCompositeOperation = "source-in";
+        mCtx.drawImage(photoCanvas, 0, 0, MW, MH);
+        mCtx.globalCompositeOperation = "source-over";
+
+        mosCanvas.width = MW;
+        mosCanvas.height = MH;
+        var outCtx = mosCanvas.getContext("2d");
+        outCtx.fillStyle = "#080402";
+        outCtx.fillRect(0, 0, MW, MH);
+        outCtx.globalAlpha = 0.08;
+        outCtx.drawImage(photoCanvas, 0, 0, MW, MH);
+        outCtx.globalAlpha = 1;
+        outCtx.drawImage(maskCv, 0, 0);
+
+        maskCv.width = 1;
+        maskCv.height = 1;
+        mosaicReady = true;
+      }
+    }
+    stepMask();
+  }
+
+  function loadPhoto(idx) {
+    if (idx >= PHOTOS.length) {
+      photoReady = true;
+      startPhotoMosaicAsync();
+      return;
+    }
+    var im = new Image();
+    im.onload = function() {
+      loadedImg = im;
+      photoReady = true;
+      startPhotoMosaicAsync();
+    };
+    im.onerror = function() { loadPhoto(idx + 1); };
+    im.src = PHOTOS[idx] + "?v=8";
+  }
+
+  function drawHeroTypewriter(camZoom, camPanX, camPanY, typeProgress, heroAlpha, showCursorAmt) {
+    if (heroAlpha <= 0.01) return;
+    var baseScale = (vw / WW) * dpr;
+    var totalScale = baseScale * camZoom;
+    var drawFs = fontSize * totalScale;
+    var csx = centerWord.x * totalScale + camPanX * dpr;
+    var csy = (centerWord.y + rowH * 0.5) * totalScale + camPanY * dpr;
+    var cTextW = centerWord.w * totalScale;
+
+    var ratio = cTextW / Math.max(1, heroRect.textW);
+    var sprW = heroRect.w * ratio;
+    var sprH = heroRect.h * ratio;
+    var dx = csx - heroRect.padX * ratio;
+    var dy = csy - sprH * 0.5;
+
+    var full = "I love you";
+    var nChars = clamp(Math.floor(typeProgress * full.length + 0.001), 0, full.length);
+
+    var clipRight;
+    if (nChars >= full.length) {
+      clipRight = dx + sprW;
+    } else if (nChars <= 0) {
+      clipRight = csx;
+    } else {
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.font = "700 " + drawFs + "px " + FONT_FAMILY;
+      var shownW = ctx.measureText(full.slice(0, nChars)).width;
+      ctx.restore();
+      clipRight = csx + shownW + drawFs * 0.14;
+    }
+
+    if (nChars > 0) {
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.beginPath();
+      ctx.rect(dx, dy, Math.max(0, clipRight - dx), sprH);
+      ctx.clip();
+      ctx.globalAlpha = heroAlpha;
+      ctx.drawImage(heroCanvas, dx, dy, sprW, sprH);
+      ctx.restore();
+    }
+
+    if (showCursorAmt > 0.02) {
+      var curX = nChars === 0 ? csx : (nChars >= full.length ? (csx + cTextW + drawFs * 0.09) : (clipRight - drawFs * 0.04));
+      var curW = Math.max(2.6, drawFs * 0.064);
+      var curH = drawFs * 1.04;
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalAlpha = showCursorAmt * 0.38;
+      ctx.fillStyle = "#ff9c48";
+      ctx.fillRect(curX - curW * 1.7, csy - curH * 0.56, curW * 4.4, curH * 1.12);
+      ctx.globalAlpha = showCursorAmt;
+      ctx.fillStyle = "#fff4e0";
+      ctx.fillRect(curX, csy - curH * 0.5, curW, curH);
+      ctx.restore();
+    }
+  }
+
+  function drawCloseVectorWords(camZoom, camPanX, camPanY, revealElapsed) {
+    var baseScale = (vw / WW) * dpr;
+    var totalScale = baseScale * camZoom;
+    var ox = camPanX * dpr;
+    var oy = camPanY * dpr;
+
+    var wx0 = (-camPanX) / (vw * camZoom) * WW - fontSize * 2;
+    var wy0 = (-camPanY) / (vh * camZoom) * WH - rowH;
+    var wx1 = (vw - camPanX) / (vw * camZoom) * WW + fontSize * 2;
+    var wy1 = (vh - camPanY) / (vh * camZoom) * WH + rowH;
+
+    var drawFs = fontSize * totalScale;
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.font = "700 " + drawFs + "px " + FONT_FAMILY;
+    ctx.textBaseline = "middle";
+
+    var r, row, i, it, cy, sx, age, a;
+    for (r = 0; r < gridRows.length; r++) {
+      row = gridRows[r];
+      if (row.y + rowH < wy0 || row.y > wy1) continue;
+      cy = (row.y + rowH * 0.5) * totalScale + oy;
+      for (i = 0; i < row.items.length; i++) {
+        it = row.items[i];
+        if (it.isCenter || it.x + it.w < wx0 || it.x > wx1) continue;
+        age = (revealElapsed - it.ap * 2.1) / 0.85;
+        if (age <= 0) continue;
+        a = age >= 1 ? 1 : (age * age * (3 - 2 * age));
+        sx = it.x * totalScale + ox;
+        ctx.fillStyle = it.col;
+        ctx.globalAlpha = it.al * a;
+        ctx.fillText(it.t, sx, cy);
+      }
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+
+  function scheduleLodBuild() {
+    if (lodTimer) clearTimeout(lodTimer);
+    if (!isInteractive || !photoReady || zoom < 2.55) {
+      lodValid = false;
+      return;
+    }
+    lodTimer = setTimeout(function() {
+      lodTimer = null;
+      if (pinchMode || (!holdZoomActive && springToTarget) || Math.abs(velX) > 4 || Math.abs(velY) > 4) return;
+      var lw = lodCanvas.width, lh = lodCanvas.height;
+      var lCtx = lodCanvas.getContext("2d");
+      var baseScale = (vw / WW) * dpr;
+      var totalScale = baseScale * zoom;
+      var ox = panX * dpr, oy = panY * dpr;
+
+      var wx0 = (-panX) / (vw * zoom) * WW - fontSize * 2;
+      var wy0 = (-panY) / (vh * zoom) * WH - rowH;
+      var wx1 = (vw - panX) / (vw * zoom) * WW + fontSize * 2;
+      var wy1 = (vh - panY) / (vh * zoom) * WH + rowH;
+
+      lCtx.setTransform(1, 0, 0, 1, 0, 0);
+      lCtx.globalCompositeOperation = "source-over";
+      lCtx.clearRect(0, 0, lw, lh);
+      lCtx.font = "700 " + (fontSize * totalScale) + "px " + FONT_FAMILY;
+      lCtx.textBaseline = "middle";
+      lCtx.fillStyle = "#ffffff";
+
+      var r, row, cy, i, it;
+      for (r = 0; r < gridRows.length; r++) {
+        row = gridRows[r];
+        if (row.y + rowH < wy0 || row.y > wy1) continue;
+        cy = (row.y + rowH * 0.5) * totalScale + oy;
+        for (i = 0; i < row.items.length; i++) {
+          it = row.items[i];
+          if (it.x + it.w < wx0 || it.x > wx1) continue;
+          lCtx.fillText(it.t, it.x * totalScale + ox, cy);
+        }
+      }
+      lCtx.globalCompositeOperation = "source-in";
+      lCtx.drawImage(photoCanvas, panX * dpr, panY * dpr, vw * zoom * dpr, vh * zoom * dpr);
+      lCtx.globalCompositeOperation = "source-over";
+
+      lodZoom = zoom;
+      lodPanX = panX;
+      lodPanY = panY;
+      lodValid = true;
+    }, 85);
+  }
+
+  function findLang(sx, sy) {
+    if (!worldReady || gridRows.length === 0) return null;
+    var wx = ((sx - panX) / (vw * zoom)) * WW;
+    var wy = ((sy - panY) / (vh * zoom)) * WH;
+    var r = Math.floor((wy - gridRows[0].y) / rowH);
+    if (r < 0 || r >= gridRows.length) return null;
+    var items = gridRows[r].items;
+    var best = null, bestD = 999999, i, it, d;
+    for (i = 0; i < items.length; i++) {
+      it = items[i];
+      if (wx >= it.x - gap * 0.5 && wx <= it.x + it.w + gap * 0.5) return it.l;
+      d = Math.min(Math.abs(wx - it.x), Math.abs(wx - (it.x + it.w)));
+      if (d < bestD) { bestD = d; best = it.l; }
+    }
+    return best;
+  }
+
+  function applyPillTransform(x, y) {
+    pillEl.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0) translate(-50%,-100%)";
+  }
+
+  function showPill(sx, sy, label) {
+    if (!label) return;
+    pillEl.textContent = label;
+    pillTargetX = clamp(sx, 72, vw - 72);
+    pillTargetY = Math.max(82, sy - 54);
+    if (!pillVisible) {
+      pillX = pillTargetX;
+      pillY = pillTargetY;
+      applyPillTransform(pillX, pillY);
+      pillVisible = true;
+      pillEl.style.opacity = "1";
+    }
+    if (pillTimer) { clearTimeout(pillTimer); pillTimer = null; }
+  }
+
+  function hidePillNow() {
+    if (pillTimer) { clearTimeout(pillTimer); pillTimer = null; }
+    pillVisible = false;
+    pillEl.style.opacity = "0";
+  }
+
+  function setUiMode(mode) {
+    if (uiMode === mode) return;
+    uiMode = mode;
+    if (mode === 0) {
+      capEl.className = "";
+      stEl.className = "st";
+      sbEl.className = "sb";
+      hintWrap.className = "";
+      barEl.className = "";
+    } else if (mode === 1) {
+      capEl.innerHTML = "I love you, in every<br>language I could find";
+      capEl.className = "on";
+      stEl.className = "st on";
+      sbEl.className = "sb";
+      hintWrap.className = "";
+      barEl.className = "";
+    } else if (mode === 2) {
+      capEl.innerHTML = "until it became you";
+      capEl.className = "on";
+      stEl.className = "st on";
+      sbEl.className = "sb on";
+      hintWrap.className = "on";
+      barEl.className = "on";
+    } else if (mode === 3) {
+      capEl.className = "";
+      stEl.className = "st";
+      sbEl.className = "sb on";
+      hintWrap.className = "";
+      barEl.className = "on";
+    } else if (mode === 4) {
+      capEl.className = "";
+      stEl.className = "st";
+      sbEl.className = "sb on";
+      hintWrap.className = "on";
+      barEl.className = "on";
+    }
+  }
+
+  function updateHoldTarget(fx, fy) {
+    holdFinger.x = fx;
+    holdFinger.y = fy;
+    targetZoom = HOLD_ZOOM;
+    targetPanX = clamp(fx * (1 - HOLD_ZOOM), vw - vw * HOLD_ZOOM, 0);
+    targetPanY = clamp(fy * (1 - HOLD_ZOOM), vh - vh * HOLD_ZOOM, 0);
+    springToTarget = false;
+  }
+
+  function frame(now) {
+    if (startMs === null) { startMs = now; lastNow = now; }
+    var dt = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
+    lastNow = now;
+    elapsed = (now - startMs) / 1000;
+
+    if (elapsed > T_ZOOM_START + 2.5 && !ambReady) {
+      startMs = now - (T_ZOOM_START + 2.5) * 1000;
+      elapsed = T_ZOOM_START + 2.5;
+    } else if (elapsed > T_REV_START - 0.12 && !mosaicReady) {
+      startMs = now - (T_REV_START - 0.12) * 1000;
+      elapsed = T_REV_START - 0.12;
+    }
+
+    if (isInteractive) {
+      if (holdZoomActive) {
+        lodValid = false;
+        var zLerp = 1 - Math.pow(0.0020, dt);
+        var pLerp = 1 - Math.pow(0.00045, dt);
+        zoom += (targetZoom - zoom) * zLerp;
+        var desiredX = clamp(holdFinger.x * (1 - zoom), vw - vw * zoom, 0);
+        var desiredY = clamp(holdFinger.y * (1 - zoom), vh - vh * zoom, 0);
+        panX += (desiredX - panX) * pLerp;
+        panY += (desiredY - panY) * pLerp;
+        clampPanStrict();
+
+        showPill(holdFinger.x, holdFinger.y, findLang(holdFinger.x, holdFinger.y));
+        if (Math.abs(targetZoom - zoom) < 0.04 && Math.abs(desiredX - panX) < 1.2 && Math.abs(desiredY - panY) < 1.2) {
+          if (!lodValid && !lodTimer) scheduleLodBuild();
+        }
+      } else if (springToTarget) {
+        lodValid = false;
+        var lf = 1 - Math.pow(0.0016, dt);
+        zoom += (targetZoom - zoom) * lf;
+        panX += (targetPanX - panX) * lf;
+        panY += (targetPanY - panY) * lf;
+        if (Math.abs(targetZoom - zoom) < 0.003 && Math.abs(targetPanX - panX) < 0.4 && Math.abs(targetPanY - panY) < 0.4) {
+          zoom = targetZoom; panX = targetPanX; panY = targetPanY;
+          springToTarget = false;
+          if (zoom <= 1.01) { pinchLocked = false; }
+          scheduleLodBuild();
+        }
+        clampPanStrict();
+      } else if (!pinchMode && !isPanningLocked) {
+        if (zoom < 1.0) {
+          lodValid = false;
+          var zs = 1 - Math.pow(0.0008, dt);
+          zoom += (1.0 - zoom) * zs;
+          panX += ((vw - vw * zoom) * 0.5 - panX) * zs;
+          panY += ((vh - vh * zoom) * 0.5 - panY) * zs;
+          if (zoom > 0.996) { zoom = 1.0; panX = 0; panY = 0; pinchLocked = false; }
+        } else {
+          if (Math.abs(velX) > 2 || Math.abs(velY) > 2) {
+            lodValid = false;
+            panX += velX * dt;
+            panY += velY * dt;
+            var damp = Math.pow(0.06, dt);
+            velX *= damp;
+            velY *= damp;
+          } else {
+            velX = 0; velY = 0;
+          }
+          var minX = vw - vw * zoom, minY = vh - vh * zoom;
+          var es = 1 - Math.pow(0.0015, dt);
+          if (panX < minX) { panX += (minX - panX) * es; velX *= 0.55; }
+          if (panX > 0)    { panX += (0 - panX) * es;    velX *= 0.55; }
+          if (panY < minY) { panY += (minY - panY) * es; velY *= 0.55; }
+          if (panY > 0)    { panY += (0 - panY) * es;    velY *= 0.55; }
+        }
+      }
+
+      if (pillVisible) {
+        var pl = 1 - Math.pow(0.00018, dt);
+        pillX += (pillTargetX - pillX) * pl;
+        pillY += (pillTargetY - pillY) * pl;
+        applyPillTransform(pillX, pillY);
+      }
+
+      if (elapsed >= T_FINAL_UI) {
+        if (holdZoomActive) {
+          setUiMode(3);
+        } else if (zoom > 1.18) {
+          setUiMode(pinchLocked || pinchMode ? 4 : 3);
+        } else {
+          setUiMode(2);
+        }
+      }
+    }
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = "#0d0805";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    if (elapsed < T_ZOOM_START) {
+      setUiMode(0);
+      var tp = elapsed < T_TYPE_START ? 0 : clamp((elapsed - T_TYPE_START) / (T_TYPE_END - T_TYPE_START), 0, 1);
+      var curAmt = 0;
+      if (elapsed >= T_CURSOR_IN && elapsed < T_TYPE_START) {
+        curAmt = clamp((elapsed - T_CURSOR_IN) / (T_TYPE_START - T_CURSOR_IN), 0, 1);
+      } else if (elapsed >= T_TYPE_START && elapsed < T_CURSOR_OUT) {
+        curAmt = 1;
+      } else if (elapsed >= T_CURSOR_OUT && elapsed < T_CURSOR_OUT + 0.35) {
+        curAmt = clamp(1 - (elapsed - T_CURSOR_OUT) / 0.35, 0, 1);
+      }
+      drawHeroTypewriter(startZoom, vw * (1 - startZoom) * 0.5, vh * (1 - startZoom) * 0.5, tp, 1.0, curAmt);
+
+    } else if (elapsed < T_REV_START) {
+      setUiMode((elapsed >= T_CAP1_IN && elapsed < T_CAP1_OUT) ? 1 : 0);
+
+      var zp = clamp((elapsed - T_ZOOM_START) / (T_ZOOM_END - T_ZOOM_START), 0, 1);
+      var cz = Math.pow(startZoom, 1 - easeDollyZoom(zp));
+      var cpx = vw * (1 - cz) * 0.5;
+      var cpy = vh * (1 - cz) * 0.5;
+      var revEl = elapsed - T_ZOOM_START;
+      var heroGlowAlpha = clamp(1 - (elapsed - (T_ZOOM_START + 1.8)) / 1.6, 0, 1);
+
+      if (cz > 3.2) {
+        drawCloseVectorWords(cz, cpx, cpy, revEl);
+        if (heroGlowAlpha > 0.01) {
+          drawHeroTypewriter(cz, cpx, cpy, 1.0, heroGlowAlpha, 0);
+        }
+      } else if (cz > 2.4 && ambReady) {
+        var blend = (3.2 - cz) / 0.8;
+        ctx.drawImage(ambCanvas, cpx * dpr, cpy * dpr, vw * cz * dpr, vh * cz * dpr);
+        ctx.globalAlpha = 1 - blend;
+        drawCloseVectorWords(cz, cpx, cpy, revEl);
+        ctx.globalAlpha = 1;
+        if (heroGlowAlpha > 0.01) {
+          drawHeroTypewriter(cz, cpx, cpy, 1.0, heroGlowAlpha * (1 - blend), 0);
+        }
+      } else if (ambReady) {
+        ctx.drawImage(ambCanvas, cpx * dpr, cpy * dpr, vw * cz * dpr, vh * cz * dpr);
+      }
+
+    } else if (elapsed < T_REV_END) {
+      setUiMode(0);
+      var rp = easeInOutQuad((elapsed - T_REV_START) / (T_REV_END - T_REV_START));
+      ctx.drawImage(ambCanvas, 0, 0, canvas.width, canvas.height);
+
+      var rw = revCanvas.width, rh = revCanvas.height;
+      var rCtx = revCanvas.getContext("2d");
+      var maxR = Math.sqrt((rw * 0.5) * (rw * 0.5) + (rh * 0.5) * (rh * 0.5));
+      var rIn = (-0.42 + rp * 1.62) * maxR;
+      var rOut = rIn + 0.54 * maxR;
+
+      rCtx.setTransform(1, 0, 0, 1, 0, 0);
+      rCtx.globalCompositeOperation = "source-over";
+      rCtx.clearRect(0, 0, rw, rh);
+      rCtx.drawImage(mosCanvas, 0, 0, rw, rh);
+      rCtx.globalCompositeOperation = "destination-in";
+      var grad = rCtx.createRadialGradient(rw * 0.5, rh * 0.5, Math.max(0, rIn), rw * 0.5, rh * 0.5, Math.max(1, rOut));
+      grad.addColorStop(0, "rgba(0,0,0,1)");
+      grad.addColorStop(1, "rgba(0,0,0,0)");
+      rCtx.fillStyle = grad;
+      rCtx.fillRect(0, 0, rw, rh);
+      rCtx.globalCompositeOperation = "source-over";
+      ctx.drawImage(revCanvas, 0, 0, canvas.width, canvas.height);
+
+      var glint = Math.sin(clamp((rp - 0.05) / 0.55, 0, 1) * Math.PI) * 0.24;
+      if (glint > 0.005) {
+        var gg = ctx.createRadialGradient(
+          canvas.width * 0.5, canvas.height * 0.48, 8,
+          canvas.width * 0.5, canvas.height * 0.48, Math.max(canvas.width, canvas.height) * 0.50
+        );
+        gg.addColorStop(0, "rgba(255,244,228," + glint + ")");
+        gg.addColorStop(1, "rgba(255,205,150,0)");
+        ctx.fillStyle = gg;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+      if (rp > 0.90) isInteractive = true;
+
+    } else {
+      isInteractive = true;
+      if (elapsed >= T_FINAL_UI && uiMode === 0) setUiMode(2);
+
+      ctx.fillStyle = "#080402";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      if (lodValid && Math.abs(lodZoom - zoom) < 0.004 && Math.abs(lodPanX - panX) < 0.6 && Math.abs(lodPanY - panY) < 0.6) {
+        ctx.drawImage(lodCanvas, 0, 0);
+      } else {
+        ctx.drawImage(mosCanvas, panX * dpr, panY * dpr, vw * zoom * dpr, vh * zoom * dpr);
+      }
+    }
+
+    raf(frame);
+  }
+
+  function replay() {
+    zoom = 1; panX = 0; panY = 0;
+    targetZoom = 1; targetPanX = 0; targetPanY = 0;
+    velX = 0; velY = 0;
+    isInteractive = false;
+    holdZoomActive = false;
+    pinchMode = false;
+    pinchLocked = false;
+    isPanningLocked = false;
+    springToTarget = false;
+    activePts = {}; activeIds = []; velSamples = [];
+    lodValid = false;
+    if (lodTimer) { clearTimeout(lodTimer); lodTimer = null; }
+    hidePillNow();
+    setUiMode(0);
+    buildGrid();
+    if (photoReady) startPhotoMosaicAsync();
+    startMs = null; lastNow = null;
+  }
+
+  btnEl.addEventListener("click", replay);
+  canvas.addEventListener("contextmenu", function(e) { e.preventDefault(); });
+
+  function addId(id) { if (activeIds.indexOf(id) === -1) activeIds.push(id); }
+  function remId(id) { var idx = activeIds.indexOf(id); if (idx !== -1) activeIds.splice(idx, 1); }
+  function dist2(a, b) { var dx = b.x - a.x, dy = b.y - a.y; return Math.sqrt(dx * dx + dy * dy); }
+
+  function pushVelSample(x, y) {
+    var now = +new Date();
+    velSamples.push({ x: x, y: y, t: now });
+    while (velSamples.length > 0 && now - velSamples[0].t > 110) velSamples.shift();
+  }
+
+  function computeReleaseVelocity() {
+    if (velSamples.length < 2) return { vx: 0, vy: 0 };
+    var first = velSamples[0], last = velSamples[velSamples.length - 1];
+    var dt = (last.t - first.t) / 1000;
+    if (dt < 0.012) return { vx: 0, vy: 0 };
+    var vx = (last.x - first.x) / dt, vy = (last.y - first.y) / dt;
+    var speed = Math.sqrt(vx * vx + vy * vy), maxSpeed = 2400;
+    if (speed > maxSpeed) { vx = (vx / speed) * maxSpeed; vy = (vy / speed) * maxSpeed; }
+    return { vx: vx, vy: vy };
+  }
+
+  function handleStart(id, x, y) {
+    if (!isInteractive || !mosaicReady) return;
+    velX = 0; velY = 0;
+    if (lodTimer) { clearTimeout(lodTimer); lodTimer = null; }
+    activePts[id] = { x: x, y: y }; addId(id);
+
+    if (activeIds.length === 1) {
+      downPos = { x: x, y: y }; didDrag = false;
+      velSamples = [{ x: x, y: y, t: +new Date() }];
+      if (pinchLocked && zoom > 1.15) {
+        isPanningLocked = true;
+        holdZoomActive = false;
+        springToTarget = false;
+      } else {
+        pinchLocked = false;
+        isPanningLocked = false;
+        holdZoomActive = true;
+        updateHoldTarget(x, y);
+        showPill(x, y, findLang(x, y));
+      }
+    } else if (activeIds.length >= 2) {
+      holdZoomActive = false;
+      isPanningLocked = false;
+      springToTarget = false;
+      pinchMode = true;
+      pinchLocked = true;
+      lodValid = false;
+      hidePillNow();
+      velSamples = [];
+      var p1 = activePts[activeIds[0]], p2 = activePts[activeIds[1]];
+      lastPinchDist = dist2(p1, p2);
+      lastPinchMid = { x: (p1.x + p2.x) * 0.5, y: (p1.y + p2.y) * 0.5 };
+    }
+  }
+
+  function handleMove(id, x, y) {
+    if (!isInteractive || !mosaicReady || !activePts[id]) return;
+    var prev = activePts[id], curr = { x: x, y: y };
+    activePts[id] = curr;
+
+    if (activeIds.length >= 2) {
+      pinchMode = true; lodValid = false;
+      var p1 = activePts[activeIds[0]], p2 = activePts[activeIds[1]];
+      var d = dist2(p1, p2), mid = { x: (p1.x + p2.x) * 0.5, y: (p1.y + p2.y) * 0.5 };
+      if (lastPinchDist > 6) {
+        var oz = zoom, nz = clamp(oz * (d / lastPinchDist), 0.88, 6.8);
+        var fx = (lastPinchMid.x - panX) / (vw * oz), fy = (lastPinchMid.y - panY) / (vh * oz);
+        zoom = nz;
+        if (nz < 1.0) {
+          panX = (vw - vw * nz) * 0.5 + (mid.x - vw * 0.5) * 0.14;
+          panY = (vh - vh * nz) * 0.5 + (mid.y - vh * 0.5) * 0.14;
+        } else {
+          panX = softClamp(mid.x - fx * vw * nz, vw - vw * nz, 0);
+          panY = softClamp(mid.y - fy * vh * nz, vh - vh * nz, 0);
+        }
+      }
+      lastPinchDist = d; lastPinchMid = mid;
+    } else if (holdZoomActive) {
+      if (dist2(curr, downPos) > 6) didDrag = true;
+      lodValid = false;
+      if (lodTimer) { clearTimeout(lodTimer); lodTimer = null; }
+      updateHoldTarget(curr.x, curr.y);
+      showPill(curr.x, curr.y, findLang(curr.x, curr.y));
+    } else if (isPanningLocked) {
+      if (dist2(curr, downPos) > 6) didDrag = true;
+      lodValid = false;
+      var minX = vw - vw * zoom, minY = vh - vh * zoom;
+      var nx = panX + (curr.x - prev.x), ny = panY + (curr.y - prev.y);
+      if (nx < minX || nx > 0) nx = panX + (curr.x - prev.x) * 0.35;
+      if (ny < minY || ny > 0) ny = panY + (curr.y - prev.y) * 0.35;
+      panX = nx; panY = ny;
+      pushVelSample(curr.x, curr.y);
+    }
+  }
+
+  function handleEnd(id) {
+    if (!activePts[id]) return;
+    var endPos = activePts[id];
+    delete activePts[id]; remId(id);
+
+    if (activeIds.length === 0) {
+      if (holdZoomActive) {
+        holdZoomActive = false;
+        hidePillNow();
+        targetZoom = 1.0;
+        targetPanX = 0;
+        targetPanY = 0;
+        springToTarget = true;
+        lodValid = false;
+      } else if (pinchMode) {
+        pinchMode = false;
+        if (zoom <= 1.15) {
+          pinchLocked = false;
+          targetZoom = 1.0; targetPanX = 0; targetPanY = 0;
+          springToTarget = true;
+        } else {
+          pinchLocked = true;
+          scheduleLodBuild();
+        }
+      } else if (isPanningLocked) {
+        isPanningLocked = false;
+        var now = +new Date();
+        if (!didDrag && now - lastTapTime < 300 && dist2(endPos, lastTapPos) < 30) {
+          velX = 0; velY = 0; pinchLocked = false;
+          targetZoom = 1.0; targetPanX = 0; targetPanY = 0;
+          springToTarget = true;
+          lastTapTime = 0;
+        } else {
+          lastTapTime = now; lastTapPos = endPos;
+          if (didDrag) {
+            var rv = computeReleaseVelocity();
+            velX = rv.vx; velY = rv.vy;
+          }
+          scheduleLodBuild();
+        }
+      }
+      velSamples = [];
+      lastPinchDist = 0;
+    } else if (activeIds.length === 1 && pinchMode) {
+      pinchMode = false;
+      isPanningLocked = true;
+      var rem = activePts[activeIds[0]];
+      downPos = { x: rem.x, y: rem.y };
+      velSamples = [{ x: rem.x, y: rem.y, t: +new Date() }];
+      lastPinchDist = 0;
+    }
+  }
+
+  if (window.PointerEvent) {
+    canvas.addEventListener("pointerdown", function(e) {
+      if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+      handleStart("p" + e.pointerId, e.clientX, e.clientY);
+    });
+    canvas.addEventListener("pointermove", function(e) { handleMove("p" + e.pointerId, e.clientX, e.clientY); });
+    canvas.addEventListener("pointerup", function(e) { handleEnd("p" + e.pointerId); });
+    canvas.addEventListener("pointercancel", function(e) { handleEnd("p" + e.pointerId); });
+  } else {
+    canvas.addEventListener("touchstart", function(e) {
+      var i, t;
+      for (i = 0; i < e.changedTouches.length; i++) { t = e.changedTouches[i]; handleStart("t" + t.identifier, t.clientX, t.clientY); }
+    }, false);
+    canvas.addEventListener("touchmove", function(e) {
+      var i, t; e.preventDefault();
+      for (i = 0; i < e.changedTouches.length; i++) { t = e.changedTouches[i]; handleMove("t" + t.identifier, t.clientX, t.clientY); }
+    }, { passive: false });
+    canvas.addEventListener("touchend", function(e) {
+      var i, t;
+      for (i = 0; i < e.changedTouches.length; i++) { t = e.changedTouches[i]; handleEnd("t" + t.identifier); }
+    }, false);
+    canvas.addEventListener("touchcancel", function(e) {
+      var i, t;
+      for (i = 0; i < e.changedTouches.length; i++) { t = e.changedTouches[i]; handleEnd("t" + t.identifier); }
+    }, false);
+  }
+
+  canvas.addEventListener("wheel", function(e) {
+    if (!isInteractive || !mosaicReady) return;
+    e.preventDefault(); velX = 0; velY = 0; lodValid = false;
+    var baseZ = springToTarget ? targetZoom : zoom;
+    var baseX = springToTarget ? targetPanX : panX;
+    var baseY = springToTarget ? targetPanY : panY;
+    var nz = clamp(baseZ * (e.deltaY < 0 ? 1.18 : 0.85), 1.0, 6.8);
+    var fx = (e.clientX - baseX) / (vw * baseZ), fy = (e.clientY - baseY) / (vh * baseZ);
+    pinchLocked = nz > 1.15;
+    targetZoom = nz;
+    targetPanX = clamp(e.clientX - fx * vw * nz, vw - vw * nz, 0);
+    targetPanY = clamp(e.clientY - fy * vh * nz, vh - vh * nz, 0);
+    springToTarget = true;
+  }, { passive: false });
+
+  var lastW = vw, resizeTimer = null;
+  window.addEventListener("resize", function() {
+    var nw = window.innerWidth || vw;
+    var changed = Math.abs(nw - lastW) > 50;
+    resize();
+    if (changed) {
+      lastW = nw;
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function() {
+        buildGrid();
+        if (photoReady) startPhotoMosaicAsync();
+      }, 220);
+    }
+  });
+
+  window.__appStarted = true;
+  resize();
+  buildGrid();
+  loadPhoto(0);
+  setTimeout(function() {
+    if (!photoReady) {
+      photoReady = true;
+      startPhotoMosaicAsync();
+    }
+  }, 5500);
+  raf(frame);
+})();
+</script>
+</body>
+</html>
